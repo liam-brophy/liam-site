@@ -23,6 +23,8 @@ export interface Project {
   date?: string; // Optional project completion date
   category?: 'design' | 'development' | 'Content Management'; // Updated to include Content Management
   hidden?: boolean; // Optional flag to hide project from navigation
+  gallery?: string[]; // Images (or .mp4 videos) the project page cycles through, in order
+  body?: string[]; // Paragraphs for the project page's text column
   // Add any other project properties you might need
 }
 

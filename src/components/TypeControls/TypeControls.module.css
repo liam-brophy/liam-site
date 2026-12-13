@@ -115,6 +115,10 @@
   border-color: var(--ctl-line);
 }
 
+.scrub:focus-within {
+  background: var(--color-background, #fff);
+}
+
 .scrubLabel {
   cursor: ew-resize;
   user-select: none;
@@ -132,14 +136,6 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.scrubInput::-webkit-outer-spin-button,
-.scrubInput::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
 }
 
 .scrubInput:focus {

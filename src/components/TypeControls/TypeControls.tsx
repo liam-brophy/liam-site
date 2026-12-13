@@ -11,6 +11,8 @@ interface TypeControlsProps {
   overridden: Set<keyof TypeSettings>;
   onChange: (patch: Partial<TypeSettings>) => void;
   onReset: () => void;
+  /** Drop one override, returning that setting to its breakpoint default. */
+  onClear: (key: keyof TypeSettings) => void;
   displayColorFallback: string;
   waving: boolean;
   onToggleWave: () => void;
@@ -20,13 +22,27 @@ interface TypeControlsProps {
   onToggleGuides: () => void;
 }
 
-const round = (v: number, step: number) => Math.round(v / step) * step;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const decimalsOf = (step: number) => (String(step).split('.')[1] ?? '').length;
+/** Snap to the step grid and strip float noise (0.1 + 0.2 → 0.3, not 0.30000000000000004). */
+const snap = (v: number, step: number, min: number, max: number) =>
+  clamp(Number((Math.round(v / step) * step).toFixed(decimalsOf(step))), min, max);
+/** Accepts "18", "18px", " 1,5 ", "-20"; anything else is null. */
+const parse = (raw: string) => {
+  const m = raw.trim().replace(',', '.').match(/^[-+]?\d*\.?\d+/);
+  return m ? parseFloat(m[0]) : null;
+};
 
 /**
- * A number field whose label you can drag sideways to scrub the value, the
- * way Figma and InDesign fields work. Typing and arrow keys still work, since
- * the input underneath is an ordinary number input.
+ * A number field you can type into, step with the arrow keys, or scrub by
+ * dragging its label, the way Figma and InDesign fields work.
+ *
+ * - Typing edits a draft. In-range values preview live; nothing is clamped
+ *   until you press Enter or leave the field, so "1" on the way to "18" is fine.
+ * - Escape restores the value the field had when you entered it.
+ * - ↑/↓ step by one step, Shift+↑/↓ by ten.
+ * - Dragging the label moves the value; Shift drags finely. A press without
+ *   movement just selects the field. Double-click the label to reset it.
  */
 const Scrub: React.FC<{
   name: NumericSetting;
@@ -36,56 +52,135 @@ const Scrub: React.FC<{
   changed: boolean;
   disabled?: boolean;
   onChange: (v: number) => void;
-}> = ({ name, label, title, value, changed, disabled, onChange }) => {
+  onClear: () => void;
+}> = ({ name, label, title, value, changed, disabled, onChange, onClear }) => {
   const { min, max, step, unit } = LIMITS[name];
-  const drag = useRef<{ x: number; v: number } | null>(null);
-  const decimals = step < 1 ? (String(step).split('.')[1]?.length ?? 0) : 0;
-  const set = (v: number) => onChange(clamp(Number(round(v, step).toFixed(decimals)), min, max));
+  const fmt = (v: number) => String(Number(v.toFixed(decimalsOf(step))));
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const entryValue = useRef(value);
+  const entryChanged = useRef(changed);
+  const cancelled = useRef(false);
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (disabled) return;
-    e.preventDefault();
-    (e.target as Element).setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, v: value };
+  const commit = () => {
+    if (cancelled.current) {
+      cancelled.current = false;
+    } else if (draft !== null) {
+      const v = parse(draft);
+      if (v !== null) onChange(snap(v, step, min, max));
+    }
+    setDraft(null);
   };
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!drag.current) return;
-    // One step per 4px of travel; hold Shift for fine control.
-    const perPx = (step / 4) * (e.shiftKey ? 0.25 : 1);
-    set(drag.current.v + (e.clientX - drag.current.x) * perPx);
+
+  // Drop an in-progress typed edit without committing it, so a drag or a
+  // reset isn't overwritten by a stale draft when the field loses focus.
+  const abandonEdit = () => {
+    if (draft === null) return;
+    cancelled.current = true;
+    inputRef.current?.blur();
+    setDraft(null);
+  };
+
+  const stepBy = (dir: number, big: boolean) => {
+    const base = parse(draft ?? '') ?? value;
+    const v = snap(base + dir * step * (big ? 10 : 1), step, min, max);
+    onChange(v);
+    setDraft(fmt(v));
+  };
+
+  // Scrubbing: about 240px of travel covers the whole range, kept between
+  // 1.5px and 14px per step so short ranges (columns) don't jump.
+  const pxPerStep = clamp(240 / ((max - min) / step), 1.5, 14);
+  const drag = useRef<{ x: number; v: number; moved: boolean } | null>(null);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (disabled || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, v: value, moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLSpanElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) < 3) return; // a click, not a drag
+    if (!d.moved) abandonEdit();
+    d.moved = true;
+    const steps = Math.round(dx / (pxPerStep * (e.shiftKey ? 4 : 1)));
+    const v = snap(d.v + steps * step, step, min, max);
+    if (v !== value) onChange(v);
   };
   const onPointerUp = () => {
+    const d = drag.current;
     drag.current = null;
+    if (d && !d.moved) inputRef.current?.select();
   };
 
   return (
-    <label className={`${styles.scrub} ${changed ? styles.changed : ''} ${disabled ? styles.disabled : ''}`} title={title}>
+    <div
+      className={`${styles.scrub} ${changed ? styles.changed : ''} ${disabled ? styles.disabled : ''}`}
+      title={`${title}. Drag to adjust, double-click to reset.`}
+    >
       <span
         className={styles.scrubLabel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onDoubleClick={() => {
+          if (disabled) return;
+          abandonEdit();
+          onClear();
+        }}
         aria-hidden="true"
       >
         {label}
       </span>
       <input
-        type="number"
+        ref={inputRef}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        spellCheck={false}
         className={styles.scrubInput}
-        aria-label={title}
-        min={min}
-        max={max}
-        step={step}
-        value={value}
+        aria-label={`${title}${unit ? ` (${unit})` : ''}`}
+        role="spinbutton"
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        value={draft ?? fmt(value)}
         disabled={disabled}
+        onFocus={(e) => {
+          entryValue.current = value;
+          entryChanged.current = changed;
+          setDraft(fmt(value));
+          e.currentTarget.select();
+        }}
         onChange={(e) => {
-          const v = parseFloat(e.target.value);
-          if (!Number.isNaN(v)) set(v);
+          setDraft(e.target.value);
+          const v = parse(e.target.value);
+          if (v !== null && v >= min && v <= max) onChange(snap(v, step, min, max));
+        }}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.currentTarget.blur();
+          } else if (e.key === 'Escape') {
+            // Cancel this edit only; don't let the tray's Escape close the tools too.
+            e.stopPropagation();
+            cancelled.current = true;
+            // A field that was on its default goes back to following the defaults.
+            if (entryChanged.current) onChange(entryValue.current);
+            else onClear();
+            e.currentTarget.blur();
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            stepBy(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey);
+          }
         }}
       />
       {unit && <span className={styles.unit}>{unit}</span>}
-    </label>
+    </div>
   );
 };
 
@@ -164,6 +259,7 @@ const TypeControls: React.FC<TypeControlsProps> = (props) => {
     value: s[name] as number,
     changed: overridden.has(name),
     onChange: (v: number) => onChange({ [name]: v }),
+    onClear: () => props.onClear(name),
   });
 
   return (

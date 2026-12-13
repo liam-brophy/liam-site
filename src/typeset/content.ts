@@ -6,48 +6,53 @@ export const HEADLINE = "I'm Liam, a designer and developer.";
 /**
  * The bio, as paragraphs of runs. Runs with an `href` are set underlined.
  *
- * TODO: the filler copy comes from the mockups and is a stand-in for the real
- * bio. Keep each link phrase as its own run so it stays a link when rewritten.
+ * DRAFT: written from the copy already on the site (project pages, Connect).
+ * Check the facts and voice. Keep each link phrase as its own run so it stays
+ * a link, and start the first paragraph with a letter: it becomes the drop cap.
  */
 export const BIO: BioParagraph[] = [
   [
-    { text: 'Voluptae nat. Ectatur aut modit, velenti scimenis exped quaepudit, sitio omnimporpor acesti ' },
-    { text: 'my work', href: '/work', internal: true },
     {
       text:
-        ' qui aut ut la sinvell oreperum nosa volupta comnis reperru ntisquibusam lab id ut eicipsum comnient lit et, is qui cus quid et eatium, alibusa pienture que re nonseque ellum vendebit quia verovid endent pligenimus si nus, cus, quae rem laut estiatur ad que lacessi utent.',
+        "Hello. I'm Liam, a designer and developer working where publishing meets software. Most days that means book interiors, covers and reports on one side, and websites and small tools on the other, and quite often both at once: setting type by hand in the morning and writing code that sets type by itself in the afternoon. You can see ",
+    },
+    { text: 'my work', href: '/work', internal: true },
+    { text: ' in the directory, or keep reading for the longer version.' },
+  ],
+  [
+    {
+      text:
+        "In publishing, I design and typeset book interiors, most recently for HarperCollins and Penguin Random House. Before that I worked with authors and illustrators on children's books, taking each title from cover concepts through printer specs, paper stocks and proofs, and produced reports, infographics and data visualizations for organizations like the Atlantic Council and Amplify Publishing Group. Done well, the work is mostly invisible: a page that simply reads, a running head that never gets in the way, a widow nobody notices because it isn't there.",
     },
   ],
   [
     {
       text:
-        'Mi, voluptatur as magnimo lorpore provit am nientureped est que inveroreium dolorectus evenihi litatem sed qui dicae officipsa sam voluption plibus prore pa dest quatatus mos et maiones equasimin netur? Qui conseque il in perrum simagniet re il in rero ',
+        "On the development side, I build websites and content tools in React and TypeScript, like the content management and asset system for Garde's Gallery of Contemporary Art and the site for Primer, a magazine. I prototype digital reading experiences, and keep a fine art practice in digital illustration and creative coding that tends to leak into everything else. Most of the code lives on ",
+    },
+    { text: 'GitHub', href: LINKS.github },
+    { text: '.' },
+  ],
+  [
+    {
+      text:
+        "The method is the same in both: start from the text, find the structure it already has, then build a system (a grid, a set of styles, a component library) that lets that structure do the work instead of me. I've ",
+    },
+    { text: 'given a talk about design', href: LINKS.talk },
+    { text: ' and would happily give more.' },
+  ],
+  [
+    {
+      text:
+        "This site is built with React, TypeScript and Vite, and the text you are reading is not laid out by your browser. Every word is measured once with canvas by pretext, Cheng Lou's text layout library, and from then on each line break is plain arithmetic. That makes it cheap enough to re-flow this entire bio a dozen times or so in a single frame, which is how the columns balance: the page tries column heights until it finds the shortest one that holds everything. Hyphenation comes from Frank Liang's TeX patterns, the drop cap is sized the way InDesign sizes one, and every justified line has its word spacing trued up after it is painted.",
+    },
+  ],
+  [
+    {
+      text:
+        "I'll admit I'm writing rather more than strictly necessary. Most of this paragraph is ballast, here so the type tools above have something to push around. Open Grid and drag the column count, or tighten the gutter until it hurts; the text will rearrange itself without complaint, which is more than most writers can say. And when you're done rearranging, ",
     },
     { text: 'say hi', href: '/connect', internal: true },
     { text: ' anytime.' },
-  ],
-  [
-    { text: 'Uciist arum, as si blab ipsum rerum ad quam lis eossusdam evel ero, and I would love ' },
-    { text: 'to speak more at events about design.', href: LINKS.talk },
-  ],
-  [
-    {
-      text:
-        'Officid empedis porem quam explit ullaut rescium, sinverro mod quo velit ea sinctur, quaernatur? Doluptur aborecte velicaborio cus, se verit, illaut lia de pra quatemp eribus rem imustib usant, the code lives on ',
-    },
-    { text: 'GitHub', href: LINKS.github },
-    { text: ', volupti ipiet fugias ut quam que nonsedi tature ligent.' },
-  ],
-  [
-    {
-      text:
-        'Bisi doloribus volupis aut utet quasimp orendi offic temquae nimagnatibus nihillor aut hil ipsunt, solo volut dem. Ita dolorio. Nemporum ute volor minturi onectore dolorio modis etur seriorempore nonseque pa am, sam volum aborera qui odiaes ratibus, cus estem repe duntet et explabo resedit pos vel idis ex es rem ad et omnimet volum ius aut exces duntem sument aut et eum aut exerit, ommos senimil lamusapisim conest evenis doluptas es solo que et, quam rest, te se porepresed ea nonsequatem sit et moluptias min noneces et la con restis di acessita escietur?',
-    },
-  ],
-  [
-    {
-      text:
-        'Hilla sundi sunt. Empore ium nimusant, as conserspient que dolore consequodi dolore nis pro el in eatem dellut volorem. Nam eicto bernam eatem. Ut aborectem il magnitas que culparumquos aut et vel il mod magnia dolector assunt doluptiurio demperum int, cuscia perio del millore volore si nam quatur aut odio enest, si nos atem fugit et ligenia si dit, ut eic tem quis expelec erchit pa quo de lia corerionest asperum.',
-    },
   ],
 ];

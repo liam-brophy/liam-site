@@ -42,6 +42,15 @@ const Home: React.FC = () => {
   const overridden = useMemo(() => new Set(Object.keys(overrides) as (keyof TypeSettings)[]), [overrides]);
   const onChange = useCallback((patch: Partial<TypeSettings>) => setOverrides((o) => ({ ...o, ...patch })), []);
   const onReset = useCallback(() => setOverrides({}), []);
+  const onClear = useCallback(
+    (key: keyof TypeSettings) =>
+      setOverrides((o) => {
+        const next = { ...o };
+        delete next[key];
+        return next;
+      }),
+    [],
+  );
 
   const [waving, setWaving] = useState(false);
   const [shuffled, setShuffled] = useState<string | null>(null);
@@ -92,6 +101,7 @@ const Home: React.FC = () => {
           overridden={overridden}
           onChange={onChange}
           onReset={onReset}
+          onClear={onClear}
           displayColorFallback={inkFallback}
           waving={waving}
           onToggleWave={() => setWaving((w) => !w)}

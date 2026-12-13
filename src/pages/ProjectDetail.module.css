@@ -1,302 +1,78 @@
-.projectDetailContainer {
-  padding: 2rem;
-  max-width: 1000px;
-  margin: 2rem auto;
-  background-color: var(--background-color);
-  color: var(--text-color);
-  border-radius: 8px;
-  /* box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); */
-}
-
-.projectTitle {
-  text-align: center;
-  margin-bottom: 2rem;
-  font-size: 2.5rem; /* Larger size */
-  font-weight: 600;
+/* Project page: images cycling across the top, a narrow column of text below. */
+.page {
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(24px, 6vh, 72px) clamp(20px, 5vw, 80px) 14vh;
   color: var(--color-text);
-  font-family: "argent-pixel-cf", sans-serif;
+  background: var(--color-background);
+  text-align: left;
+  font-family: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
 }
 
-.carouselWrapper {
-  margin-bottom: 2rem;
-}
-
-.projectContent {
-  line-height: 1.6;
-}
-
-.projectContent h2 {
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-  color: var(--secondary-color);
-  border-bottom: 2px solid var(--accent-color);
-  padding-bottom: 0.3rem;
-  display: inline-block;
-}
-
-.tagsList {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tagItem {
-  background-color: var(--secondary-background-color);
-  padding: 0.3rem 0.8rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
-}
-
-.videoContainer {
-  position: relative;
-  margin: 2rem auto;
-  background-color: #000; /* Black background */
-  border-radius: 8px;
-  overflow: hidden;
-  width: 100%;
-  max-width: 100%;
-}
-
-.videoWrapper {
-  position: relative;
-  width: 100%;
-  padding-top: 56.25%; /* 16:9 Aspect Ratio */
-  overflow: hidden;
-}
-
-.videoWrapper video {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain; /* Ensures video is fully visible without cropping */
-  background-color: #000; /* Black background behind the video */
-}
-
-.primerVideo {
-  transform: scale(0.9); /* Zoom out slightly to ensure nothing is cut off */
-}
-
-/* Styles for the children's book carousel section */
-.bookCarouselSection {
-  margin: 3rem 0;
-  padding: 2rem 0;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.bookCarouselSection h2 {
-  text-align: center;
-  margin-bottom: 2rem;
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-/* Make carousel images have transparent background and proper sizing */
-.bookCarouselSection :global(.carousel) :global(.image) {
-  background-color: transparent;
-  object-fit: contain;
-  max-height: 70vh;
+.gallery {
+  max-width: 1200px;
   margin: 0 auto;
 }
 
-/* Minimal Carousel Container for Children's Books Project */
-.minimalCarouselContainer {
-  width: 100%;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: var(--color-background);
-  padding: 0;
-  margin: 0;
-  overflow: hidden;
+.column {
+  max-width: 34rem;
+  margin: clamp(32px, 6vh, 64px) auto 0;
 }
 
-/* Override default carousel styles for the minimal view */
-.minimalCarouselContainer :global(.carousel) {
-  max-width: none;
-  width: 100%;
-  height: 100%;
-}
-
-.minimalCarouselContainer :global(.image) {
-  max-height: 90vh;
-  object-fit: contain;
-  background-color: transparent;
-}
-
-/* Split Layout for Children's Book Project */
-.splitLayout {
-  display: flex;
-  width: 100%;
-  height: 100vh;
-  overflow: hidden;
-}
-
-.carouselColumn {
-  flex: 0 0 60%;
-  height: 100%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-background);
-}
-
-.contentColumn {
-  flex: 0 0 40%;
-  height: 100%;
-  overflow-y: auto;
-  padding: 2rem;
- 
-  border-left: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-/* Section title for multiple sections in carousel column */
-.sectionTitle {
-  text-align: center;
-  margin: 2rem 0 1rem;
-  color: var(--color-text);
-  font-size: 1.5rem;
-  font-weight: 500;
-  font-family: "argent-pixel-cf", sans-serif;
-}
-
-/* Project video styles */
-.projectVideo {
-  width: 100%;
-  max-width: 100%;
-  border-radius: 8px;
-  margin: 1rem 0 2rem;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.contentWrapper {
-  max-width: 500px;
-  margin: 0 auto;
-  text-align: center; /* Keep center alignment for wrapper */
-}
-
-.contentParagraph {
-  margin-bottom: 2rem;
-  line-height: 1.5;
-  color: var(--color-text);
-  font-size: 0.95rem; /* Smaller text size to fit more content */
-  text-align: justify;
-  padding: 0;
-  background-color: transparent;
-  border: none;
-}
-
-.logoContainer {
-  margin: 2rem auto;
-  display: flex;
-  flex-direction: row; 
-  align-items: center;
-  justify-content: center;
-  gap: 2.5rem; /* Increased gap between logos */
-  padding: 0;
-  flex-wrap: wrap;
-}
-
-.logoLink {
+.back {
   display: inline-block;
-  transition: transform 0.3s ease;
-  padding: 0;
-  border: none;
-}
-
-.logoLink:hover {
-  transform: scale(1.05);
-  border: none;
-  box-shadow: none;
-}
-
-.logo {
-  max-width: 150px; /* Increased size */
-  max-height: 100px; /* Increased size */
-  object-fit: contain;
-}
-
-.contentLink {
-  display: inline-block;
-  margin: 0.5rem auto 0;
-  color: var(--color-text);
+  margin-bottom: 28px;
+  font-size: 12px;
+  color: var(--color-text-light);
   text-decoration: none;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  font-family: "argent-pixel-cf", sans-serif;
-  font-size: 1.25rem; /* Larger font size */
-  padding: 0.25rem 0;
-  border: none;
-  background-color: transparent;
-  box-shadow: none;
 }
 
-.contentLink:hover {
-  background-color: transparent;
-  transform: none;
-  box-shadow: none;
-  text-decoration: underline;
+.back:hover {
+  color: var(--color-text);
 }
 
-/* Responsive adjustments for mobile */
-@media (max-width: 768px) {
-  .splitLayout {
-    flex-direction: column;
-    height: auto;
-  }
-  
-  .carouselColumn, 
-  .contentColumn {
-    flex: 0 0 100%;
-    width: 100%;
-  }
-  
-  .carouselColumn {
-    height: 60vh;
-  }
-  
-  .contentColumn {
-    border-left: none;
-    border-top: 1px solid var(--color-border);
-    padding: 2rem 1.5rem;
-  }
+/* Class + !important beats the global pixel-font rule on h1. */
+.title.title {
+  font-family: inherit !important;
+  font-weight: 500 !important;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  margin: 0 0 14px;
+  color: var(--color-text);
+  text-align: left;
 }
 
-/* Custom style for children's books carousel to make them larger */
-.childrensBooksCarousel {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-.childrensBooksCarousel :global(.carousel) {
-  width: 100%;
-  height: 100%;
+.meta dt {
+  color: var(--color-text-light);
 }
 
-.childrensBooksCarousel :global(.slide) {
-  width: 100%;
-  height: 100%;
-  padding: 0;
-}
-
-.childrensBooksCarousel :global(.image) {
-  max-width: 100% !important; 
-  max-height: 100% !important;
-  object-fit: contain;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+.meta dd {
   margin: 0;
-  padding: 0;
+}
+
+.meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.text {
+  margin: 0 0 1em;
+  font-size: 14px;
+  line-height: 1.6;
+  hyphens: auto;
+  text-wrap: pretty;
 }
