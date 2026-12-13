@@ -1,8 +1,8 @@
-/* Project page: images cycling across the top, a narrow column of text below. */
+/* Project page: a full-width treadmill of images, a narrow column of text below. */
 .page {
   width: 100%;
   min-height: 100%;
-  padding: clamp(24px, 6vh, 72px) clamp(20px, 5vw, 80px) 14vh;
+  padding: clamp(24px, 6vh, 72px) 0 14vh;
   color: var(--color-text);
   background: var(--color-background);
   text-align: left;
@@ -10,13 +10,14 @@
 }
 
 .gallery {
-  max-width: 1200px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .column {
   max-width: 34rem;
   margin: clamp(32px, 6vh, 64px) auto 0;
+  padding: 0 20px;
+  box-sizing: content-box;
 }
 
 .back {
@@ -73,6 +74,7 @@
   margin: 0 0 1em;
   font-size: 14px;
   line-height: 1.6;
+  text-align: justify;
   hyphens: auto;
-  text-wrap: pretty;
+  -webkit-hyphens: auto;
 }

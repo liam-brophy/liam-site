@@ -3,9 +3,8 @@
  * measurements and the CSS that paints the text describing the same face.
  *
  * Google faces are loaded from index.html; the Adobe kit (kbv3wdg) supplies
- * adso, rl-limo and arial-nova.
- * TODO: the mockups use a Garamond for text and a swash calligraphic italic for
- * the headline. Add those faces to the Adobe kit and list them here.
+ * adso, rl-limo, arial-nova and venganza-vf (the headline default).
+ * TODO: the mockups set the text in a Garamond; add it to the kit and list it here.
  */
 
 export interface FontOption {
@@ -28,6 +27,7 @@ export const BODY_FONTS: FontOption[] = [
 ];
 
 export const DISPLAY_FONTS: FontOption[] = [
+  { id: 'venganza', label: 'Venganza', family: 'venganza-vf', style: 'normal', weight: 400, fallback: 'serif' },
   { id: 'ballet', label: 'Ballet', family: 'Ballet', style: 'normal', weight: 400, fallback: 'cursive' },
   { id: 'mea-culpa', label: 'Mea Culpa', family: 'Mea Culpa', style: 'normal', weight: 400, fallback: 'cursive' },
   { id: 'pinyon', label: 'Pinyon Script', family: 'Pinyon Script', style: 'normal', weight: 400, fallback: 'cursive' },

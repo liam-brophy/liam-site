@@ -2,10 +2,10 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import styles from './ProjectDetail.module.css';
 import { projects } from '../data/projects';
-import ImageCycle from '../components/ImageCycle/ImageCycle';
+import Treadmill from '../components/Treadmill/Treadmill';
 
 /**
- * One layout for every project: the images cycling above, then a narrow
+ * One layout for every project: the images drifting past on a treadmill, then a narrow
  * column of text. Everything project-specific lives in src/data/projects.ts
  * (`gallery`, `body`, `tags`, `date`, `link`).
  */
@@ -37,7 +37,7 @@ const ProjectDetail: React.FC = () => {
     <article className={styles.page}>
       {gallery.length > 0 && (
         <div className={styles.gallery}>
-          <ImageCycle key={project.id} items={gallery} label={project.title} />
+          <Treadmill key={project.id} items={gallery} label={project.title} />
         </div>
       )}
 

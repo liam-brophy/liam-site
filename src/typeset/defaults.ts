@@ -13,7 +13,7 @@ interface Breakpoint {
 }
 
 const shared = {
-  displayFont: 'ballet',
+  displayFont: 'venganza',
   displayColor: '',
   bodyFont: 'eb-garamond',
   tracking: 0,

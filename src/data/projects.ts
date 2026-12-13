@@ -6,7 +6,7 @@ export const projects: Project[] = [
     title: 'Harper Collins & Penguin Random House',
     description: 'Book design work for Harper Collins and Penguin Random House. Work cannot be displayed due to company proprietary policies.',
     image: '/Project_thumbnails/HarperCollins_PRH_Stacked.png',
-    tags: ['Book Design', 'Interior Design', 'Editorial Design'],
+    tags: ['Interior Design', 'Typesetting'],
     date: '2026',
     category: 'design',
     link: '',
@@ -54,7 +54,7 @@ export const projects: Project[] = [
     link: '/work/project/6',
     animationInterval: 100,
     longAnimationInterval: 1500,
-    tags: ["UI/UX Design", "Book Design", "Children's Literature"],
+    tags: ['Cover Design', 'Interior Typesetting', 'Print Production', 'Ebook Production', 'Marketing Design'],
     date: '2024',
     category: 'design'
   },
@@ -73,8 +73,8 @@ export const projects: Project[] = [
   },
   {
     id: 9,
-    title: 'Misc. Design',
-    description: 'Covers, interiors, report design, and the Primer magazine.',
+    title: 'Editorial Design',
+    description: 'Covers, interiors, reports, and the Primer magazine.',
     imageFrames: [
       '/editorial/editorial_frame-01.png',
       '/editorial/editorial_frame-02.png',
@@ -96,10 +96,7 @@ export const projects: Project[] = [
     gallery: [
       '/editorial-work/Covers/WheretheShadowsDance_HRCover.jpg',
       '/editorial-work/Covers/BrainOn_HRCover.jpg',
-      '/editorial-work/Covers/ChildrenOfTime3.jpg',
       '/editorial-work/Covers/HealingPowerofLaughter_HR (1).jpg',
-      '/editorial-work/Covers/AManual_v1.png',
-      '/editorial-work/Covers/Artboard 3.jpg',
       '/editorial-work/AtlanticCouncil/AC_1.jpg',
       '/editorial-work/AtlanticCouncil/AC_2.jpg',
       '/editorial-work/AtlanticCouncil/AC_3.jpg',
@@ -122,8 +119,8 @@ export const projects: Project[] = [
     link: '/work/project/9',
     animationInterval: 100,
     longAnimationInterval: 1500,
-    tags: ['Editorial Design', 'Publication Design', 'Cover Design'],
-    date: '2025',
+    tags: ['Cover Design', 'Interior Typesetting', 'Report Design', 'Data Visualization', 'Print Production', 'Web Design'],
+    date: '2020–present',
     category: 'design'
   },
   {
@@ -139,7 +136,7 @@ export const projects: Project[] = [
     tags: ['React', 'UI/UX Design', 'Editorial'],
     date: '2025',
     category: 'design',
-    // Shown inside Misc. Design (id 9); kept so its data and URL survive.
+    // Shown inside Editorial Design (id 9); kept so its data and URL survive.
     hidden: true
   },
   {
@@ -172,10 +169,7 @@ export const projects: Project[] = [
     gallery: [
       '/editorial-work/Covers/WheretheShadowsDance_HRCover.jpg',
       '/editorial-work/Covers/BrainOn_HRCover.jpg',
-      '/editorial-work/Covers/ChildrenOfTime3.jpg',
       '/editorial-work/Covers/HealingPowerofLaughter_HR (1).jpg',
-      '/editorial-work/Covers/AManual_v1.png',
-      '/editorial-work/Covers/Artboard 3.jpg',
       '/editorial-work/AtlanticCouncil/AC_1.jpg',
       '/editorial-work/AtlanticCouncil/AC_2.jpg',
       '/editorial-work/AtlanticCouncil/AC_3.jpg',
@@ -196,10 +190,10 @@ export const projects: Project[] = [
     link: '/work/project/5',
     animationInterval: 100,
     longAnimationInterval: 1500,
-    tags: ['UI/UX Design', 'Publication Design', 'Editorial Design'],
-    date: '2024',
+    tags: ['Cover Design', 'Interior Typesetting', 'Report Design', 'Data Visualization', 'Print Production'],
+    date: '2020–present',
     category: 'design',
-    // Shown inside Misc. Design (id 9); /work/project/5 still renders.
+    // Shown inside Editorial Design (id 9); /work/project/5 still renders.
     hidden: true
   },
   {
