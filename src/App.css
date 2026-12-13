@@ -151,6 +151,13 @@ main {
   padding: 0 1.5rem;
 }
 
+/* Touch screens cannot hover, so the rail stays open and takes its full width. */
+@media (hover: none) and (min-width: 769px) {
+  :root {
+    --navbar-width: 96px;
+  }
+}
+
 /* Media query for mobile responsive layout */
 @media (max-width: 768px) {
   :root {

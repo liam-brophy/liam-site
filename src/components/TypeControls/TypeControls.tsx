@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './TypeControls.module.css';
 import type { ColumnMode, TypeSettings } from '../../typeset/types';
 import { BODY_FONTS, DISPLAY_FONTS } from '../../typeset/fonts';
 import { LIMITS, type NumericSetting } from '../../typeset/defaults';
+import { useTheme } from '../../context/ThemeContext';
 
 interface TypeControlsProps {
   settings: TypeSettings;
@@ -120,9 +121,44 @@ const MODES: { mode: ColumnMode; label: string }[] = [
   { mode: 'major-right', label: 'Major column on the right' },
 ];
 
+type Collection = 'display' | 'text' | 'grid';
+
+const COLLECTIONS: { id: Collection; label: string; keys: (keyof TypeSettings)[] }[] = [
+  { id: 'display', label: 'Display', keys: ['displayFont', 'displaySize', 'displayColor'] },
+  {
+    id: 'text',
+    label: 'Text',
+    keys: ['bodyFont', 'bodySize', 'leading', 'tracking', 'indent', 'paragraphSpace', 'dropLines', 'justify', 'hyphenate'],
+  },
+  { id: 'grid', label: 'Grid', keys: ['columns', 'columnMode', 'majorRatio', 'gutter', 'margin'] },
+];
+
+/**
+ * The type tools, folded into collections. At rest only the collection tabs,
+ * night mode and Reset show; a tab opens its controls in a tray below. A dot
+ * marks a collection with changes from the defaults.
+ */
 const TypeControls: React.FC<TypeControlsProps> = (props) => {
   const { settings: s, overridden, onChange, onReset } = props;
-  const [open, setOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const [open, setOpen] = useState<Collection | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Close the tray on Escape or on a press outside the tools.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
+    const onDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
+
   const num = (name: NumericSetting) => ({
     name,
     value: s[name] as number,
@@ -131,14 +167,32 @@ const TypeControls: React.FC<TypeControlsProps> = (props) => {
   });
 
   return (
-    <div className={`${styles.controls} ${open ? styles.open : ''}`}>
-      <button type="button" className={styles.disclosure} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className={styles.aa}>Aa</span> {open ? 'Close' : 'Set the type'}
-      </button>
+    <div className={styles.controls} ref={rootRef}>
+      <div className={styles.bar} role="toolbar" aria-label="Type tools">
+        {COLLECTIONS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className={`${styles.tab} ${open === c.id ? styles.tabOpen : ''}`}
+            aria-expanded={open === c.id}
+            aria-controls={`type-tray-${c.id}`}
+            onClick={() => setOpen((o) => (o === c.id ? null : c.id))}
+          >
+            {c.label}
+            {c.keys.some((k) => overridden.has(k)) && <span className={styles.dot} aria-label="(changed)" />}
+          </button>
+        ))}
+        <span className={styles.divider} aria-hidden="true" />
+        <Toggle on={theme === 'dark'} title="Night mode" onClick={toggleTheme}>
+          ◐
+        </Toggle>
+        <button type="button" className={styles.reset} onClick={onReset} disabled={overridden.size === 0}>
+          Reset
+        </button>
+      </div>
 
-      <div className={styles.panel} role="group" aria-label="Typesetting controls">
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>Display</legend>
+      {open === 'display' && (
+        <div id="type-tray-display" className={styles.tray} role="group" aria-label="Display">
           <select
             className={`${styles.select} ${overridden.has('displayFont') ? styles.changed : ''}`}
             aria-label="Display typeface"
@@ -166,10 +220,11 @@ const TypeControls: React.FC<TypeControlsProps> = (props) => {
           <Toggle on={props.shuffled} title="Shuffle letters" onClick={props.onToggleShuffle}>
             ⤨
           </Toggle>
-        </fieldset>
+        </div>
+      )}
 
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>Text</legend>
+      {open === 'text' && (
+        <div id="type-tray-text" className={styles.tray} role="group" aria-label="Text">
           <select
             className={`${styles.select} ${overridden.has('bodyFont') ? styles.changed : ''}`}
             aria-label="Text typeface"
@@ -194,10 +249,11 @@ const TypeControls: React.FC<TypeControlsProps> = (props) => {
           <Toggle on={s.hyphenate} title="Hyphenate" onClick={() => onChange({ hyphenate: !s.hyphenate })}>
             hy‐
           </Toggle>
-        </fieldset>
+        </div>
+      )}
 
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>Grid</legend>
+      {open === 'grid' && (
+        <div id="type-tray-grid" className={styles.tray} role="group" aria-label="Grid">
           <Scrub {...num('columns')} label={<span className={styles.glyph}>▥</span>} title="Columns" />
           <div className={styles.segmented} role="radiogroup" aria-label="Column widths">
             {MODES.map(({ mode, label }) => (
@@ -221,12 +277,8 @@ const TypeControls: React.FC<TypeControlsProps> = (props) => {
           <Toggle on={props.showGuides} title="Show guides" onClick={props.onToggleGuides}>
             #
           </Toggle>
-        </fieldset>
-
-        <button type="button" className={styles.reset} onClick={onReset} disabled={overridden.size === 0}>
-          Reset
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 };

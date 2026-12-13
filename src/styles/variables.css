@@ -85,7 +85,7 @@
   --container-width: 1200px;
   --header-height: 64px;
   --footer-height: 100px;
-  --navbar-width: 88px; /* Width of the color rail (src/components/Rail) */
+  --navbar-width: 14px; /* Hover strip for the rail; it opens over the page (src/components/Rail) */
   
   /* Border Radius */
   --border-radius-sm: 0.25rem; /* 4px */

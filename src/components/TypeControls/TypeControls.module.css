@@ -21,32 +21,70 @@
   --ctl-fill: #262626;
 }
 
-.panel {
+/* At rest: one short row of collection tabs. */
+.bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tab {
+  position: relative;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ctl-muted);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tab:hover {
+  color: var(--ctl-ink);
+}
+
+.tabOpen {
+  color: var(--ctl-ink);
+  background: var(--ctl-fill);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--ctl-accent);
+  outline-offset: 1px;
+}
+
+/* A collection holding changes from the defaults. */
+.dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ctl-accent);
+}
+
+.divider {
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  background: var(--ctl-line);
+}
+
+/* The open collection's controls. */
+.tray {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 8px 22px;
-}
-
-.group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
-.legend {
-  float: left; /* lets a legend sit inline inside a flex fieldset */
-  padding: 0;
-  margin: 0 2px 0 0;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ctl-muted);
+  gap: 6px 8px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--ctl-line);
+  max-width: 100%;
 }
 
 .aa {
@@ -190,16 +228,18 @@
 .reset {
   height: 24px;
   padding: 0 10px;
-  border: 1px solid var(--ctl-line);
+  border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--ctl-ink);
+  color: var(--ctl-muted);
   font: inherit;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .reset:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: default;
 }
 
@@ -210,50 +250,7 @@
 
 .iconButton:focus-visible,
 .reset:focus-visible,
-.select:focus-visible,
-.disclosure:focus-visible {
+.select:focus-visible {
   outline: 2px solid var(--ctl-accent);
   outline-offset: 1px;
-}
-
-.disclosure {
-  display: none;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--ctl-line);
-  border-radius: 14px;
-  background: transparent;
-  color: var(--ctl-ink);
-  font: inherit;
-  font-size: 12px;
-}
-
-/* Small screens: the strip folds behind a single button. */
-@media (max-width: 860px) {
-  .disclosure {
-    display: inline-flex;
-  }
-
-  .panel {
-    display: none;
-    margin-top: 12px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    width: 100%;
-  }
-
-  .open .panel {
-    display: flex;
-  }
-
-  .group {
-    flex-wrap: wrap;
-  }
-
-  .reset {
-    align-self: center;
-  }
 }

@@ -71,19 +71,21 @@ const ProjectDetail: React.FC = () => {
     );
   }
 
-  // For the editorial design project (ID 5), show the split layout
-  if (project.id === 5 && project.editorialWorkImages && project.editorialWorkImages.length > 0) {
+  // Editorial design (ID 5) and Misc. Design (ID 9), which adds Primer, share the split layout.
+  const editorialSource = project.id === 9 ? projects.find((p) => p.id === 5) : project;
+  const primer = project.id === 9 ? projects.find((p) => p.id === 2) : undefined;
+  if ((project.id === 5 || project.id === 9) && editorialSource?.editorialWorkImages?.length) {
     return (
       <div className={styles.splitLayout}>
         <div className={styles.carouselColumn}>
           <Carousel 
-            images={project.editorialWorkImages} 
+            images={editorialSource.editorialWorkImages} 
             altText={`${project.title} Editorial Work`} 
           />
         </div>
         <div className={styles.contentColumn}>
           <div className={styles.contentWrapper}>
-            <h1 className={styles.projectTitle}>Editorial Design</h1>
+            <h1 className={styles.projectTitle}>{project.id === 9 ? 'Misc. Design' : 'Editorial Design'}</h1>
             
             <p className={styles.contentParagraph}>
               In both in-house and freelance editorial roles, I led design and production for a range of publications, from children's books to academic reports. I pitched and developed cover concepts, typeset full interiors with a focus on readability and structure, and collaborated with printers to ensure accurate specs and high-quality results. I reviewed proofs meticulously and created marketing collateral, including digital graphics and promotional materials, tailored to each project's audience.
@@ -120,6 +122,23 @@ const ProjectDetail: React.FC = () => {
             <p className={styles.contentParagraph}>
               In freelance work, I extended this expertise to research-driven projects, producing reports, infographics, and data visualizations that clarified complex information. I also provided digital formatting and typesetting services, transforming raw content into polished, publication-ready materials across print and digital formats.
             </p>
+
+            {primer && (
+              <>
+                <h2 className={styles.sectionTitle}>{primer.title}</h2>
+                <a href={primer.link} target="_blank" rel="noopener noreferrer" className={styles.logoLink}>
+                  <img
+                    src={theme === 'dark' ? primer.imageDark : primer.imageLight}
+                    alt={`${primer.title} logo`}
+                    className={styles.logo}
+                  />
+                </a>
+                <p className={styles.contentParagraph}>{primer.description}</p>
+                {primer.videoSrc && (
+                  <video className={styles.projectVideo} src={primer.videoSrc} controls muted playsInline width="100%" />
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>
