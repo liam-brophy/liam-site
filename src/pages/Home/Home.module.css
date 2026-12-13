@@ -1,558 +1,79 @@
-/* Add this to the top of your CSS file or in a global CSS file */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-.homeContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
+.page {
   width: 100%;
-  margin: 0;
-  padding: 0;
+  min-height: 100%;
   background-color: var(--color-background);
   color: var(--color-text);
-  overflow-x: hidden;
-  box-sizing: border-box;
-  max-width: 100%;
-  position: relative;
-  left: 0;
-  right: 0;
-}
-
-/* Hero Section */
-.hero {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  min-height: calc(100vh - var(--header-height, 64px) - 2rem);
-  padding: 4rem 2rem 2rem; /* Consistent horizontal padding */
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-  max-width: 100%;
-  gap: 2%;
-}
-
-.heroContent {
-  max-width: 50%; /* Allow more space for text on larger screens */
-  padding: 0 2rem;
   text-align: left;
-  margin-left: 8%; /* Slightly reduced from 10% */
-  z-index: 2;
-  position: relative;
-  flex: 0 1 auto; /* Don't grow, but allow shrinking if needed */
+  padding-bottom: 12vh;
 }
 
-.heroCanvasContainer {
-  position: relative;
-  width: 40%;
-  height: 100%;
-  min-height: 400px;
-  /* max-height: 80vh; */ /* Removed to prevent cutting off canvas */
-  z-index: 3; /* Higher than content to ensure it's visible */
-  margin-right: 8%; /* Increased from 5% for more padding on right edge */
-  display: block;
-  overflow: hidden; /* Prevent canvas from overflowing its container */
-  flex: 0 0 auto; /* Don't grow or shrink */
+.masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-top: clamp(32px, 7vh, 96px);
+  padding-bottom: clamp(28px, 5vh, 64px);
 }
 
-/* Debug element to help visualize the canvas container */
-.canvasDebug {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 300px;
-  background-color: rgba(255, 0, 0, 0.05); /* Very light red background for debugging */
-  border: 2px dashed rgba(255, 0, 0, 0.2); /* Dashed border for visibility */
-  z-index: 10; /* Ensure it's above other elements */
-  overflow: visible;
-}
-
-.hero h1 {
-  font-size: clamp(2.5rem, 8vw, 5rem);
-  font-weight: 700;
-  margin-bottom: 1rem;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin-left: -0.07em; /* Compensate for the first letter styling */
-}
-
-.hero h1::first-letter {
-  margin-right: 0.05em; /* Add a tiny bit of spacing after the first letter */
-  font-size: 1.05em; /* Slightly larger first letter */
-}
-
-.heroTitle {
-  font-size: clamp(2.5rem, 6vw, 4.5rem); /* Adjusted for better line preservation */
-  font-weight: 400;
-  margin-bottom: 1rem;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-family: "argent-pixel-cf", sans-serif !important;
-  display: inline-block;
-  white-space: nowrap; /* Keep text on one line when possible */
-}
-
-.pixelscriptLetter {
-  font-family: "pf-pixelscript", sans-serif !important;
-  font-weight: 400;
-  font-style: normal;
-  font-size: 1.05em;
-  margin-right: 0.05em;
-}
-
-.subtitleContainer {
-  display: flex; /* Use flexbox for alignment */
-  align-items: center; /* Vertically center items */
-  justify-content: center; /* Horizontally center items (optional) */
-  margin-top: 1rem; /* Adjust spacing as needed */
-}
-
-.subtitle {
-  font-size: clamp(1rem, 2.8vw, 1.6rem); /* Reduced from clamp(1.1rem, 3vw, 1.8rem) */
-  font-weight: 400;
-  margin-bottom: 2rem; /* Reduced spacing */
-  opacity: 0.8;
-  margin: 0; /* Remove default paragraph margin */
-}
-
-.inlineArrowButton {
-  background: none;
-  border: none;
-  padding: 0 5px;
+/* Class + !important beats the global `h1 { font-family: ... !important }`. */
+.display.display {
+  font-family: var(--display-family) !important;
+  font-weight: var(--display-weight) !important;
+  font-style: var(--display-style);
   margin: 0;
-  cursor: pointer;
-  font-size: 1rem; /* Reduced from 1.2rem to match carousel triangles */
-  color: var(--color-text);
-  font-style: normal;
-  display: inline;
-  vertical-align: baseline;
-  opacity: 0.6; /* Start with reduced opacity like carousel buttons */
-  transition: opacity 0.3s ease; /* Smooth transition for hover effect */
+  max-width: 100%;
+  color: var(--display-color, var(--color-heading));
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  /* Swash fonts reach well past their em box; leave them room. */
+  padding: 0.12em 0.2em;
 }
 
-.inlineArrowButton:hover {
-  opacity: 1; /* Full opacity on hover */
+.word {
+  display: inline-block;
+  white-space: nowrap;
 }
 
-/* Add keyframes for bobbing animation */
-@keyframes bobbing {
-  0% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px); /* Adjust vertical distance */
-  }
+.letter {
+  display: inline-block;
+  white-space: pre;
+}
+
+.wave .letter {
+  animation: wave 1.6s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%,
   100% {
     transform: translateY(0);
   }
-}
-
-/* Apply animation to the phrase wrapper */
-.animatedPhrase {
-  display: inline-block; /* Needed for transform to work */
-  animation: bobbing 2s ease-in-out infinite; /* Apply the animation */
-}
-
-/* Remove scroll indicator styles */
-/* .scrollIndicator {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-top: 3rem;
-  opacity: 0.6;
-  animation: fadeInOut 2s infinite alternate;
-}
-
-.scrollIndicator span {
-  font-size: 0.9rem;
-  margin-bottom: 0.5rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.arrow {
-  width: 20px;
-  height: 20px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  animation: bounce 2s infinite;
-} */
-
-/* Projects Section */
-.projectsSection {
-  padding: 2rem 2rem 4rem; /* Consistent horizontal padding */
-  width: 100%;
-  background-color: var(--color-background);
-}
-
-.projectsList {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3rem;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0;
-  justify-content: center; /* Center the grid items horizontally */
-}
-
-.project {
-  display: flex; /* Use flexbox for layout */
-  flex-direction: column; /* Stack image and content vertically */
-  text-decoration: none;
-  color: inherit;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  overflow: hidden; /* Ensure image corners are rounded */
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  background-color: var(--color-background-secondary);
-  /* Remove fixed height to allow content to determine height */
-  /* height: 450px; */ 
-}
-
-.projectImageContainer { /* Container for the image */
-  width: 100%; /* Take full width of the card */
-  /* flex-grow: 1; Remove flex-grow */
-  overflow: hidden; 
-  position: relative; 
-  /* min-height: 250px; Remove min-height */
-  aspect-ratio: 9 / 14; /* Force a tall aspect ratio (adjust values as needed) */
-  background-color: var(--color-border); /* Add a subtle background for empty space */
-}
-
-.projectImage {
-  width: 100%;
-  height: 100%; 
-  object-fit: cover; /* Cover the container */
-  display: block; /* Remove extra space below image/video */
-  transition: opacity 0.5s ease-in-out; /* Add transition for image rotation */
-  position: absolute; /* Position images on top of each other */
-  top: 0;
-  left: 0;
-  transform: scale(1.20); /* Zoom in by 20% */
-}
-
-/* Specific adjustment for Primer videos to ensure no content is cut off */
-.primerVideo {
-  transform: none !important; /* Remove scaling */
-  object-fit: contain !important; /* Ensure the entire video is visible */
-  background-color: black; /* Add black background for letterboxing */
-}
-
-.projectContent {
-  padding: 1rem;
-  flex-shrink: 0; 
-  /* Remove fixed height, let content define it */
-  /* height: 180px; */ 
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between; 
-}
-
-.project:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-}
-
-/* Remove hover effect specifically for projectContent */
-.project:hover .projectContent {
-  box-shadow: none;
-}
-
-.project h3 {
-  font-size: 1.8rem;
-  font-weight: 600;
-  margin-bottom: 0.75rem;
-  letter-spacing: -0.01em;
-}
-
-.project p {
-  font-size: 1rem;
-  line-height: 1.5;
-  margin-bottom: 0.75rem; /* Adjust margin */
-  flex-grow: 1; /* Allow description to take available space */
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: auto; /* Push tags to the bottom */
-}
-
-.tag {
-  font-size: 0.8rem;
-  padding: 0.25rem 0.6rem;
-  background-color: var(--color-tag-bg, rgba(0, 0, 0, 0.05));
-  border-radius: 20px;
-}
-
-/* Animations */
-@keyframes fadeInOut {
-  0% { opacity: 0.3; }
-  100% { opacity: 0.9; }
-}
-
-/* Footer */
-:global(footer) {
-  background: var(--color-background-alt);
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  height: auto;
-  min-height: 60px; /* Reduced height from 80px to 60px */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.footer {
-  width: 100%;
-  margin-top: 2rem; /* Reduced from 4rem */
-  padding: 1.5rem 0; /* Reduced vertical padding */
-  background-color: transparent; /* Let the global footer handle the background */
-  border-top: none; /* Remove border as it's handled by global footer */
-}
-
-.footerContent {
-  max-width: var(--container-width);
-  margin: 0 auto;
-  display: flex;
-  justify-content: center; /* Center the links */
-  align-items: center;
-  padding: 0 2rem;
-  width: 100%;
-}
-
-.socialLinks {
-  display: flex;
-  gap: 2.5rem; /* Adjusted spacing for three links */
-}
-
-.socialLinks a {
-  color: #333; /* Darker color for better contrast with pastel background */
-  text-decoration: none;
-  font-size: 1rem; /* Slightly increased font size */
-  font-weight: 500;
-  transition: color 0.2s ease, transform 0.2s ease;
-  padding: 0.5rem 0; /* Add some vertical padding */
-  font-family: "argent-pixel-cf", sans-serif !important; /* Use Argent Pixel font */
-}
-
-/* Dark mode link color */
-:global([data-theme='dark']) .socialLinks a {
-  color: #e0e0e0; /* Lighter color for dark mode */
-}
-
-.socialLinks a:hover {
-  color: var(--color-accent);
-  transform: translateY(-2px);
-}
-
-/* Responsive media queries for projects grid */
-@media (min-width: 768px) {
-  .projectsList {
-    grid-template-columns: repeat(2, minmax(0, 500px)); /* Two equal columns with max width */
-    gap: 2rem;
+  50% {
+    transform: translateY(-0.12em);
   }
 }
 
-@media (min-width: 1200px) {
-  .projectsList {
-    grid-template-columns: repeat(2, minmax(0, 500px)); /* Keep at two columns */
-    gap: 3rem; /* Increase gap for larger screens */
+@media (prefers-reduced-motion: reduce) {
+  .wave .letter {
+    animation: none;
   }
 }
 
-/* Medium screens breakpoint (730px-1400px) */
-@media (min-width: 730px) and (max-width: 1400px) {
-  /* Hero section adjustments */
-  .hero {
-    padding: 3rem 3% 2rem; /* Use percentage-based padding */
-    gap: 4%;
-  }
-  
-  .heroContent {
-    max-width: 45%;
-    margin-left: 3%; /* Reduce margin */
-    padding: 0 1rem;
-  }
-  
-  .heroCanvasContainer {
-    width: 45%;
-    margin-right: 3%; /* Reduce margin */
-    min-height: 350px;
-  }
-  
-  .heroTitle {
-    font-size: clamp(2rem, 4vw, 3.5rem); /* Smaller font size for medium screens */
-    white-space: normal; /* Allow wrapping */
-  }
-  
-  /* Project section adjustments */
-  .projectsSection {
-    padding: 2rem 4% 3rem;
-  }
-  
-  .projectsList {
-    width: 92%; /* Ensure proper width with padding */
-    max-width: 1100px;
-    gap: 2rem; /* Reduced gap */
-    grid-template-columns: repeat(2, 1fr); /* Responsive columns */
-  }
-  
-  /* Prevent project hover from causing overflow */
-  .project:hover {
-    transform: translateY(-3px); /* Reduce hover movement */
-  }
-}
-
-/* Responsive Styles - Updated for better mobile support */
-@media (max-width: 768px) {
-  .hero {
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: 3rem 1.5rem 1rem; /* Reduce bottom padding */
-    gap: 2rem;
-    min-height: 100vh;
-  }
-
-  .heroContent {
-    margin-left: 0;
-    padding: 0;
-    max-width: 100%;
-    text-align: center;
-    order: 1;
-  }
-  
-  .heroTitle {
-    white-space: normal; /* Allow text to wrap on mobile */
-    font-size: clamp(2rem, 10vw, 3.5rem); /* Slightly smaller on mobile */
-    margin-top: 1rem; /* Add space at the top on mobile */
-  }
-  
-  .subtitle {
-    font-size: clamp(1rem, 2.8vw, 1.6rem); /* Reduced from clamp(1.1rem, 3vw, 1.8rem) */
-    margin-bottom: 2rem;
-  }
-  
-  .heroCanvasContainer {
-    width: 85%; /* Not full width to maintain padding */
-    height: 300px; /* Fixed height on mobile */
-    min-height: unset;
-    max-height: 40vh;
-    margin: 0 auto;
-    opacity: 0.8; /* More visible on mobile */
-    order: 2; /* Canvas after content on mobile */
-  }
-  
-  .projectsSection {
-    padding: 1.5rem 1.5rem 4rem; /* Reduce top padding */
-  }
-  
-  .projectsList {
-    gap: 2rem;
-    padding: 0;
-    grid-template-columns: 1fr;
-  }
-  
-  .project {
-    margin-bottom: 0.5rem;
-  }
-  
-  .projectContent {
-    padding: 1.25rem;
-  }
-  
-  .project h3 {
-    font-size: 1.5rem;
-  }
-  
-  .project p {
-    font-size: 0.95rem;
-    margin-bottom: 1rem;
-  }
-  
-  .tags {
-    flex-wrap: wrap;
-  }
-  
-  .tag {
-    font-size: 0.75rem;
-    padding: 0.2rem 0.5rem;
-  }
-
-  .footerContent {
-    flex-direction: column;
-    text-align: center;
-    padding: 0 1.5rem;
-  }
-  
-  .socialLinks {
-    margin-top: 1rem;
-    justify-content: center;
-    gap: 1.5rem; /* Reduced gap on mobile */
-  }
-}
-
-@media (max-width: 480px) {
-  .hero {
-    padding: 2rem 1.25rem 2rem; /* Consistent with other pages at mobile size */
-  }
-  
-  .projectsSection {
-    padding: 2rem 1.25rem 3rem; /* Consistent with other pages at mobile size */
-  }
-}
-
-.canvasToggleButtons {
-  display: flex;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  z-index: 4;
+.body {
   position: relative;
 }
 
-.canvasToggleButton {
-  background: none;
-  border: 1px solid var(--color-text);
-  color: var(--color-text);
-  font-family: var(--font-heading-rest);
-  padding: 0.4rem 0.8rem;
-  border-radius: 2rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  opacity: 0.6;
-}
-
-.canvasToggleButton:hover {
-  opacity: 0.8;
-  transform: translateY(-2px);
-}
-
-.canvasToggleButton.active {
-  background-color: var(--color-text);
-  color: var(--color-background);
-  opacity: 1;
-}
-
-.centeredText {
-  text-align: center;
-  font-size: 2rem;
-  color: #333;
-}
-
-.argentPixel {
-  font-family: "argent-pixel-cf", sans-serif !important;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

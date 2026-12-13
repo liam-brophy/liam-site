@@ -155,7 +155,7 @@ main {
 @media (max-width: 768px) {
   :root {
     --navbar-width: 0px;
-    --header-height: 64px;
+    --header-height: 56px;
   }
   
   .app-wrapper {

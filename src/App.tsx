@@ -1,6 +1,6 @@
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import Navbar from './components/Navbar/Navbar'
+import Rail from './components/Rail/Rail'
 import Home from './pages/Home/Home'
 import Work from './pages/Work/Work'
 import Connect from './pages/Connect/Contact'
@@ -160,7 +160,7 @@ function App() {
         <CustomCursor />
         <div className="app-wrapper">
           <div className="navbar-wrapper">
-            <Navbar />
+            <Rail />
           </div>
           {/* Removed animation wrapper */}
           <div className="content-wrapper">

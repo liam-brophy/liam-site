@@ -1,0 +1,94 @@
+.frame {
+  position: relative;
+  color: var(--color-text);
+  text-align: left;
+  /* Paint exactly what pretext measured: no ligature/kerning surprises. */
+  text-rendering: auto;
+  font-kerning: normal;
+  font-synthesis: none;
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+  will-change: transform;
+}
+
+.line span,
+.line a {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: auto;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.link:hover,
+.linkHover {
+  color: inherit;
+  background-color: color-mix(in srgb, #ff33ff 22%, transparent);
+}
+
+.linkFocus {
+  outline: 2px solid var(--color-accent-pink, #ff33ff);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+.dropCap {
+  position: absolute;
+  font: inherit;
+  font-size: inherit;
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* InDesign-style guides: violet columns, cyan baseline grid. */
+.guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.columnGuide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgba(155, 89, 255, 0.7);
+  border-right: 1px solid rgba(155, 89, 255, 0.7);
+}
+
+.baselines {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to bottom, rgba(0, 200, 255, 0.35) 0, rgba(0, 200, 255, 0.35) 1px, transparent 1px);
+  background-repeat: repeat-y;
+}
+
+/* InDesign's red overset marker, shown if the frame cannot hold the text. */
+.overset {
+  position: absolute;
+  right: -14px;
+  bottom: -14px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #e00;
+  background: #fff;
+}
+
+.overset::after {
+  content: '+';
+  position: absolute;
+  inset: 0;
+  color: #e00;
+  font: 11px/10px sans-serif;
+  text-align: center;
+}

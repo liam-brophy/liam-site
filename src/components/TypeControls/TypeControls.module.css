@@ -1,0 +1,259 @@
+/* A quiet control strip in the spirit of InDesign's Control panel. */
+.controls {
+  --ctl-ink: #1a1a1a;
+  --ctl-muted: #8a8a8a;
+  --ctl-line: #dcdcdc;
+  --ctl-fill: #f3f3f3;
+  --ctl-accent: #ff33ff;
+  font-family: 'arial-nova', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ctl-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+[data-theme='dark'] .controls {
+  --ctl-ink: #e6e6e6;
+  --ctl-muted: #8a8a8a;
+  --ctl-line: #404040;
+  --ctl-fill: #262626;
+}
+
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 22px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.legend {
+  float: left; /* lets a legend sit inline inside a flex fieldset */
+  padding: 0;
+  margin: 0 2px 0 0;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ctl-muted);
+}
+
+.aa {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.glyph {
+  font-size: 11px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Scrub field */
+.scrub {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  margin: 0;
+}
+
+.scrub:hover,
+.scrub:focus-within {
+  border-color: var(--ctl-line);
+}
+
+.scrubLabel {
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+  padding: 4px 2px;
+  color: var(--ctl-ink);
+}
+
+.scrubInput {
+  width: 3.6em;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.scrubInput::-webkit-outer-spin-button,
+.scrubInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.scrubInput:focus {
+  outline: none;
+}
+
+.unit {
+  color: var(--ctl-muted);
+}
+
+.changed .scrubInput,
+.select.changed {
+  color: var(--ctl-accent);
+}
+
+.disabled {
+  opacity: 0.35;
+}
+
+.disabled .scrubLabel {
+  cursor: default;
+}
+
+.select {
+  height: 24px;
+  max-width: 132px;
+  padding: 0 6px;
+  border: 1px solid var(--ctl-line);
+  border-radius: 4px;
+  background: var(--color-background, #fff);
+  color: var(--ctl-ink);
+  font: inherit;
+}
+
+.swatch {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--ctl-line);
+  margin: 0;
+}
+
+.swatch input {
+  width: 32px;
+  height: 32px;
+  margin: -5px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ctl-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.iconButton:hover {
+  border-color: var(--ctl-line);
+}
+
+.iconButton.on {
+  background: var(--ctl-fill);
+  border-color: var(--ctl-line);
+  color: var(--ctl-accent);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.reset {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--ctl-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ctl-ink);
+  font: inherit;
+  letter-spacing: 0.04em;
+}
+
+.reset:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.reset:not(:disabled):hover {
+  border-color: var(--ctl-accent);
+  color: var(--ctl-accent);
+}
+
+.iconButton:focus-visible,
+.reset:focus-visible,
+.select:focus-visible,
+.disclosure:focus-visible {
+  outline: 2px solid var(--ctl-accent);
+  outline-offset: 1px;
+}
+
+.disclosure {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--ctl-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ctl-ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+/* Small screens: the strip folds behind a single button. */
+@media (max-width: 860px) {
+  .disclosure {
+    display: inline-flex;
+  }
+
+  .panel {
+    display: none;
+    margin-top: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .open .panel {
+    display: flex;
+  }
+
+  .group {
+    flex-wrap: wrap;
+  }
+
+  .reset {
+    align-self: center;
+  }
+}
