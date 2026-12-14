@@ -6,10 +6,16 @@ export const projects: Project[] = [
     title: 'Harper Collins & Penguin Random House',
     description: 'Interior book design work.',
     image: '/Project_thumbnails/HarperCollins_PRH_Stacked.png',
+    gallery: [
+      '/book-design/1-murder-at-the-grand-alpine-hotel.jpg',
+      '/book-design/2-ascendancy.jpg',
+      '/book-design/3-strange-powers.jpg',
+      '/book-design/4-the-wandering-inn.jpg',
+    ],
     tags: ['Interior Design', 'Typesetting'],
     date: '2026',
     category: 'design',
-    link: '',
+    link: '/work/project/8',
   },
   {
     id: 6,
