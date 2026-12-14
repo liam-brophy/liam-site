@@ -7,8 +7,7 @@ export const LINKS = {
   penguin: 'https://www.penguinrandomhouse.com/',
   pretext: 'https://github.com/chenglou/pretext',
   liang: 'https://tug.org/docs/liang/',
-  // TODO: replace with the recording or event page for the talk.
-  talk: '#talk',
+  talk: 'https://www.amphilsoc.org/events/book-design',
   instagram: 'https://www.instagram.com/lamb.wav/',
   linkedin: 'https://www.linkedin.com/in/liam--brophy/',
   medium: 'https://medium.com/@liam.tech',
