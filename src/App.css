@@ -162,7 +162,8 @@ main {
 @media (max-width: 768px) {
   :root {
     --navbar-width: 0px;
-    --header-height: 56px;
+    /* The phone menu button floats over the page, so no space is held for a bar. */
+    --header-height: 0px;
   }
   
   .app-wrapper {
@@ -171,7 +172,7 @@ main {
   
   .navbar-wrapper {
     width: 100%;
-    height: var(--header-height, 64px);
+    height: 0;
     position: fixed; /* Fixed position for mobile */
     top: 0;
     left: 0;

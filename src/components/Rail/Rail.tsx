@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import styles from './Rail.module.css';
 import { LINKS } from '../../data/links';
+import { cssFamily } from '../../typeset/fonts';
+import { useDisplayFace } from '../../typeset/displayChoice';
 
 /**
  * Site navigation.
@@ -11,7 +13,8 @@ import { LINKS } from '../../data/links';
  * The slot for the section you are in reads "Home" instead (Work ↔ Home,
  * Connect ↔ Home).
  *
- * Phones: a plain bar with a Menu button that opens a full-screen list.
+ * Phones: a lone floating menu button, transparent over the page, that hides
+ * while you scroll down and returns when you scroll up; it opens a full-screen list.
  * Only one of the two is displayed at a time, so assistive tech sees one.
  */
 const Rail: React.FC = () => {
@@ -26,6 +29,26 @@ const Rail: React.FC = () => {
   // Close on navigation.
   useEffect(() => setMenuOpen(false), [pathname]);
 
+  // Phones: hide the button while scrolling down, bring it back on any scroll up (or near the top).
+  // The page scrolls inside .app rather than the window, so listen in the capture phase.
+  const [barHidden, setBarHidden] = useState(false);
+  useEffect(() => {
+    let last = 0;
+    const onScroll = (e: Event) => {
+      const el = e.target instanceof Element ? e.target : document.scrollingElement;
+      if (!el) return;
+      const top = el.scrollTop;
+      const delta = top - last;
+      last = top;
+      if (top < 48) setBarHidden(false);
+      else if (delta > 4) setBarHidden(true);
+      else if (delta < -4) setBarHidden(false);
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
+  useEffect(() => setBarHidden(false), [pathname]);
+
   // On open, move focus into the menu; Escape closes and returns it to the button.
   useEffect(() => {
     if (!menuOpen) return;
@@ -38,6 +61,10 @@ const Rail: React.FC = () => {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
+
+  // The phone menu is set in whichever display face the visitor picked on the home page.
+  const face = useDisplayFace();
+  const menuFace: React.CSSProperties = { fontFamily: cssFamily(face), fontStyle: face.style, fontWeight: face.weight };
 
   const mobileLink = ({ isActive }: { isActive: boolean }) => `${styles.menuLink} ${isActive ? styles.current : ''}`;
 
@@ -70,23 +97,20 @@ const Rail: React.FC = () => {
 
       {/* Phones */}
       <div className={styles.mobile}>
-        <div className={styles.bar}>
-          <NavLink to="/" className={styles.brand} end>
-            Liam
-          </NavLink>
+        <div className={styles.bar} data-hidden={barHidden && !menuOpen}>
           <button
             ref={buttonRef}
             type="button"
             className={styles.menuButton}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMenuOpen((o) => !o)}
           >
             <span className={styles.burger} aria-hidden="true" data-open={menuOpen} />
-            {menuOpen ? 'Close' : 'Menu'}
           </button>
         </div>
-        <div id="site-menu" className={styles.menu} hidden={!menuOpen}>
+        <div id="site-menu" className={styles.menu} hidden={!menuOpen} style={menuFace}>
           <ul>
             <li>
               <NavLink ref={firstLinkRef} to="/" className={mobileLink} end onClick={() => setMenuOpen(false)}>
