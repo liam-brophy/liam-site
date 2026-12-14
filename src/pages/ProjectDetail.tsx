@@ -37,7 +37,7 @@ const ProjectDetail: React.FC = () => {
     <article className={styles.page}>
       {gallery.length > 0 && (
         <div className={styles.gallery}>
-          <Treadmill key={project.id} items={gallery} label={project.title} />
+          <Treadmill key={project.id} items={gallery} label={project.pageTitle ?? project.title} />
         </div>
       )}
 
@@ -45,7 +45,7 @@ const ProjectDetail: React.FC = () => {
         <Link to="/work" className={styles.back}>
           ← Work
         </Link>
-        <h1 className={styles.title}>{project.title}</h1>
+        <h1 className={styles.title}>{project.pageTitle ?? project.title}</h1>
 
         <dl className={styles.meta}>
           {project.date && (

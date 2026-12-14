@@ -4,6 +4,7 @@ export const projects: Project[] = [
   {
     id: 8,
     title: 'Harper Collins & Penguin Random House',
+    pageTitle: 'Interior Book Design',
     description: 'Interior book design work.',
     image: '/Project_thumbnails/HarperCollins_PRH_Stacked.png',
     gallery: [

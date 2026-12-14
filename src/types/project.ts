@@ -1,6 +1,8 @@
 export interface Project {
   id: number;
   title: string;
+  /** Heading on the project page, when it should differ from the card's title. */
+  pageTitle?: string;
   description: string;
   image?: string; // Optional static image
   imageLight?: string; // Optional light theme image
