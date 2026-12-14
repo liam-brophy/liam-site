@@ -63,7 +63,7 @@ const Home: React.FC = () => {
   const inkFallback = theme === 'dark' ? '#e6e6e6' : '#000000';
 
   return (
-    <div className={styles.page} ref={pageRef}>
+    <div className={styles.page} ref={pageRef} data-typeset-scope>
       <header className={styles.masthead} style={{ paddingInline: settings.margin }}>
         <h1
           className={`${styles.display} ${waving ? styles.wave : ''}`}

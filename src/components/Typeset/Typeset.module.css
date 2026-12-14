@@ -43,6 +43,68 @@
   border-radius: 1px;
 }
 
+/* While words move, the set lines stay laid out underneath as the record of home. */
+.moving .setLayer {
+  visibility: hidden;
+}
+
+.motionLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.frag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.fragLink {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: auto;
+}
+
+.hy {
+  transition: opacity 0.2s ease;
+}
+
+.frag[data-joined] .hy {
+  opacity: 0;
+}
+
+/* The word you can pick up. */
+.grab {
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+  border-radius: 2px;
+  transition: background-color 0.15s ease;
+}
+
+.grab:hover {
+  background-color: color-mix(in srgb, #00c8ff 20%, transparent);
+}
+
+:global(.typeset-grabbing),
+:global(.typeset-grabbing) * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
 .dropCap {
   position: absolute;
   font: inherit;

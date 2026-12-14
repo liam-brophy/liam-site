@@ -4,8 +4,8 @@ import { cursorOffset, type PreparedParagraph } from './prepare';
 
 /**
  * The layout engine: threads paragraphs through a set of columns, like linked
- * text frames in InDesign, avoiding any exclusion rects (the drop cap today,
- * moving shapes later). Pure functions over pretext handles, no DOM.
+ * text frames in InDesign, avoiding any exclusion rects (the drop cap, and a
+ * word being dragged through the text). Pure functions over pretext handles, no DOM.
  */
 
 export function computeColumns(
@@ -58,7 +58,12 @@ export interface FlowOptions {
   exclusions: Rect[];
   /** Rows narrower than this are skipped rather than set. */
   minLineWidth: number;
+  /** Let the last column run past the frame instead of oversetting (used while text is displaced). */
+  unboundedLast?: boolean;
 }
+
+/** What the flow needs from a paragraph: its text and pretext handle. */
+export type FlowParagraph = Pick<PreparedParagraph, 'text' | 'prepared' | 'segStarts'>;
 
 interface FlowResult {
   lines: SetLine[];
@@ -66,24 +71,25 @@ interface FlowResult {
 }
 
 /**
- * The span of a column left free at one row. An exclusion touching the
- * column's left or right edge trims that side; one in the middle keeps the
- * wider side. (Setting text on both sides of a shape is a later step.)
+ * The spans of a column left free at one row, left to right. A shape in the
+ * middle of a column splits the row, and text is set on both sides of it.
  */
-function freeSpan(col: Column, y: number, h: number, exclusions: Rect[]): { x: number; w: number } {
-  let left = col.x;
-  let right = col.x + col.w;
+function freeSpans(col: Column, y: number, h: number, exclusions: Rect[]): { x: number; w: number }[] {
+  let spans = [{ l: col.x, r: col.x + col.w }];
   for (const ex of exclusions) {
     if (ex.y >= y + h || ex.y + ex.h <= y) continue;
-    const exL = ex.x;
-    const exR = ex.x + ex.w;
-    if (exR <= left || exL >= right) continue;
-    if (exL <= left) left = Math.max(left, exR);
-    else if (exR >= right) right = Math.min(right, exL);
-    else if (exL - left >= right - exR) right = exL;
-    else left = exR;
+    const next: { l: number; r: number }[] = [];
+    for (const sp of spans) {
+      if (ex.x + ex.w <= sp.l || ex.x >= sp.r) {
+        next.push(sp);
+        continue;
+      }
+      if (ex.x > sp.l) next.push({ l: sp.l, r: ex.x });
+      if (ex.x + ex.w < sp.r) next.push({ l: ex.x + ex.w, r: sp.r });
+    }
+    spans = next;
   }
-  return { x: left, w: Math.max(0, right - left) };
+  return spans.map((sp) => ({ x: sp.l, w: sp.r - sp.l }));
 }
 
 const START: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 };
@@ -94,7 +100,7 @@ const START: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 };
  * balancing: only the final pass needs offsets and hyphen flags.
  */
 export function flow(
-  paras: PreparedParagraph[],
+  paras: FlowParagraph[],
   columns: Column[],
   frameHeight: number,
   opts: FlowOptions,
@@ -107,20 +113,38 @@ export function flow(
   let lineInPara = 0;
   let col = 0;
   let y = 0;
+  // The free spans of the current row, and which one is next.
+  let row: { x: number; w: number }[] | null = null;
+  let si = 0;
+  const nextRow = () => {
+    y += lh;
+    row = null;
+    si = 0;
+  };
 
   while (pi < paras.length) {
     if (col >= columns.length) return { lines, overset: true };
-    if (y + lh > frameHeight + 0.01) {
+    const bounded = !opts.unboundedLast || col < columns.length - 1;
+    if (bounded && y + lh > frameHeight + 0.01) {
       col++;
       y = 0;
+      row = null;
+      si = 0;
       continue;
     }
+    if (!bounded && y > frameHeight + 4000 * lh) return { lines, overset: true };
+
+    row ??= freeSpans(columns[col], y, lh, opts.exclusions);
+    if (si >= row.length) {
+      nextRow();
+      continue;
+    }
+    const span = row[si];
     const p = paras[pi];
-    const span = freeSpan(columns[col], y, lh, opts.exclusions);
     const indent = lineInPara === 0 && pi > 0 ? opts.indent : 0;
     const width = span.w - indent;
     if (width < opts.minLineWidth) {
-      y += lh;
+      si++;
       continue;
     }
 
@@ -132,13 +156,18 @@ export function flow(
       lineInPara = 0;
       continue;
     }
+    if (range.end.graphemeIndex > 0 && span.w < columns[col].w - 0.5) {
+      // Beside a shape, leave a span empty rather than break a word letter by letter to fill it.
+      si++;
+      continue;
+    }
 
     const last = range.end.segmentIndex >= p.prepared.segments.length;
     if (materialize) {
       const start = cursorOffset(p, range.start);
       const end = cursorOffset(p, range.end);
       // Pretext appends '-' to a line that breaks at a soft hyphen; a hard hyphen is already in the text.
-      const shown = p.text.slice(start, end).replace(/­/g, '').trimEnd();
+      const shown = p.text.slice(start, end).replace(/\u00AD/g, '').trimEnd();
       lines.push({
         key: `${pi}:${start}`,
         para: pi,
@@ -157,12 +186,15 @@ export function flow(
 
     cursor = range.end;
     lineInPara++;
-    y += lh;
+    si++;
     if (last) {
       pi++;
       cursor = START;
       lineInPara = 0;
+      nextRow();
       if (pi < paras.length) y += opts.paragraphSpace;
+    } else if (si >= row.length) {
+      nextRow();
     }
   }
   return { lines, overset: false };
@@ -180,7 +212,7 @@ export interface BalancedLayout {
  * a full re-flow, which only works because pretext line-breaking is
  * arithmetic over cached widths — a DOM version would reflow every probe.
  */
-export function balance(paras: PreparedParagraph[], columns: Column[], opts: FlowOptions): BalancedLayout {
+export function balance(paras: FlowParagraph[], columns: Column[], opts: FlowOptions): BalancedLayout {
   const lh = opts.lineHeight;
   const fits = (rows: number) => !flow(paras, columns, rows * lh, opts, false).overset;
 

@@ -13,6 +13,10 @@ export interface PreparedParagraph {
   /** UTF-16 offset where each pretext segment starts in `text`. */
   segStarts: number[];
   links: LinkRange[];
+  /** The grabbable word's place in `text`, if this paragraph has it. */
+  grab: { start: number; end: number } | null;
+  /** Spaces before each offset of `text`, i.e. the index of the word there. */
+  spaceBefore: Uint16Array;
 }
 
 export interface PrepareOptions {
@@ -39,6 +43,7 @@ export function prepareBio(bio: BioParagraph[], opts: PrepareOptions): PreparedB
   const paragraphs = bio.map((runs, index) => {
     let text = '';
     const links: LinkRange[] = [];
+    let grab: { start: number; end: number } | null = null;
 
     runs.forEach((run, r) => {
       let piece = run.text.replace(/\s+/g, ' ');
@@ -61,6 +66,7 @@ export function prepareBio(bio: BioParagraph[], opts: PrepareOptions): PreparedB
       if (run.href) {
         links.push({ id: `${index}-${r}`, start, end: text.length, href: run.href, internal: !!run.internal });
       }
+      if (run.grab) grab = { start, end: text.length };
     });
 
     text = text.trimEnd();
@@ -77,7 +83,10 @@ export function prepareBio(bio: BioParagraph[], opts: PrepareOptions): PreparedB
       console.warn('[typeset] segments differ from source text in paragraph', index);
     }
 
-    return { index, text, prepared, segStarts, links };
+    const spaceBefore = new Uint16Array(text.length + 1);
+    for (let i = 0; i < text.length; i++) spaceBefore[i + 1] = spaceBefore[i] + (text[i] === ' ' ? 1 : 0);
+
+    return { index, text, prepared, segStarts, links, grab, spaceBefore };
   });
 
   return { paragraphs, dropLetter };
@@ -90,7 +99,7 @@ interface GraphemeSegmenter {
 let segmenter: GraphemeSegmenter | null = null;
 
 /** A pretext cursor as a UTF-16 offset into the paragraph's `text`. */
-export function cursorOffset(p: PreparedParagraph, c: LayoutCursor): number {
+export function cursorOffset(p: Pick<PreparedParagraph, 'text' | 'prepared' | 'segStarts'>, c: LayoutCursor): number {
   if (c.segmentIndex >= p.segStarts.length) return p.text.length;
   const base = p.segStarts[c.segmentIndex];
   if (c.graphemeIndex === 0) return base;
@@ -107,18 +116,31 @@ export function cursorOffset(p: PreparedParagraph, c: LayoutCursor): number {
   return base + p.prepared.segments[c.segmentIndex].length;
 }
 
-export interface LineRun {
+/** A word (or the part of one that fits on this line), or the space between words. */
+export interface LinePiece {
   text: string;
+  /** Index of the word in its paragraph; null for a space. */
+  word: number | null;
+  /** The line breaks inside this word at a soft hyphen: show a '-' after it. */
+  hyphen: boolean;
+}
+
+export interface LineRun {
   link: LinkRange | null;
+  grab: boolean;
+  pieces: LinePiece[];
 }
 
 /**
- * The visible runs of one line: soft hyphens dropped, a real hyphen added when
- * the line breaks at one, and the text split wherever a link starts or ends.
+ * The visible runs of one line, split wherever a link or the grabbable word
+ * starts or ends, and into words and spaces so each word can be measured and
+ * picked up on its own. Soft hyphens are dropped; the piece the line breaks
+ * in is flagged for a real hyphen.
  */
 export function lineRuns(p: PreparedParagraph, start: number, end: number, hyphenated: boolean): LineRun[] {
   const cuts = new Set([start, end]);
-  for (const l of p.links) {
+  const bounds = [...p.links, ...(p.grab ? [p.grab] : [])];
+  for (const l of bounds) {
     if (l.start > start && l.start < end) cuts.add(l.start);
     if (l.end > start && l.end < end) cuts.add(l.end);
   }
@@ -128,15 +150,31 @@ export function lineRuns(p: PreparedParagraph, start: number, end: number, hyphe
     const a = points[i];
     const b = points[i + 1];
     const link = p.links.find((l) => l.start <= a && l.end >= b) ?? null;
-    const text = p.text.slice(a, b).split(SOFT_HYPHEN).join('');
-    if (text) runs.push({ text, link });
+    const grab = !!p.grab && p.grab.start <= a && p.grab.end >= b;
+    let word = p.spaceBefore[a];
+    const pieces: LinePiece[] = [];
+    for (const tok of p.text.slice(a, b).split(/( +)/)) {
+      if (!tok) continue;
+      if (tok[0] === ' ') {
+        pieces.push({ text: tok, word: null, hyphen: false });
+        word += tok.length;
+      } else {
+        const text = tok.split(SOFT_HYPHEN).join('');
+        if (text) pieces.push({ text, word, hyphen: false });
+      }
+    }
+    if (pieces.length) runs.push({ link, grab, pieces });
   }
   // Spaces hanging past the line end are not part of its width.
-  while (runs.length && !runs[runs.length - 1].text.trimEnd()) runs.pop();
-  const last = runs[runs.length - 1];
-  if (last) {
-    last.text = last.text.trimEnd();
-    if (hyphenated) last.text += '-';
+  while (runs.length) {
+    const last = runs[runs.length - 1];
+    while (last.pieces.length && last.pieces[last.pieces.length - 1].word === null) last.pieces.pop();
+    if (last.pieces.length) break;
+    runs.pop();
+  }
+  if (hyphenated && runs.length) {
+    const pieces = runs[runs.length - 1].pieces;
+    pieces[pieces.length - 1].hyphen = true;
   }
   return runs;
 }

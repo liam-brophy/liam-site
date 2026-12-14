@@ -6,7 +6,8 @@ export const HEADLINE = "I'm Liam, a designer and developer.";
 /**
  * The bio, as paragraphs of runs. Runs with an `href` are set underlined.
  * Keep each link phrase as its own run so it stays a link, and start the
- * first paragraph with a letter: it becomes the drop cap.
+ * first paragraph with a letter: it becomes the drop cap. A run with `grab`
+ * is the word visitors can drag through the text (keep it to one word).
  */
 export const BIO: BioParagraph[] = [
   [
@@ -71,8 +72,10 @@ export const BIO: BioParagraph[] = [
   [
     {
       text:
-        "The drop cap is set by spanning a fixed number of lines, every justified line has its word spacing trued up once the breaks are set, and each line's extra space is shared evenly among its words. This way of rendering text does more than arrange well and render effectively, it also opens the door to some new kinds of interaction. To see what I mean, take this word and drag it around the text. Double click on it. Shift+Click, Ctrl+Click, etc.",
+        "The drop cap is set by spanning a fixed number of lines, every justified line has its word spacing trued up once the breaks are set, and each line's extra space is shared evenly among its words. This way of rendering text does more than arrange well and render effectively, it also opens the door to some new kinds of interaction. To see what I mean, take this ",
     },
+    { text: 'word', grab: true },
+    { text: ' and drag it around the text. Double click on it. Shift+Click, Ctrl+Click, etc.' },
   ],
   [
     {

@@ -57,6 +57,8 @@ export interface BioRun {
   href?: string;
   /** Internal routes go through react-router; everything else opens a new tab. */
   internal?: boolean;
+  /** A word the visitor can pick up and drag through the text. */
+  grab?: boolean;
 }
 
 export type BioParagraph = BioRun[];

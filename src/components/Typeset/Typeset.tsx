@@ -4,8 +4,10 @@ import { clearCache } from '@chenglou/pretext';
 import styles from './Typeset.module.css';
 import type { BioParagraph, LinkRange, Rect, TypeSettings } from '../../typeset/types';
 import { bodyFont, canvasFont, cssFamily, ensureFont, measureText } from '../../typeset/fonts';
-import { prepareBio, lineRuns } from '../../typeset/prepare';
-import { balance, computeColumns, dropCapMetrics } from '../../typeset/layout';
+import { prepareBio, lineRuns, type LinePiece } from '../../typeset/prepare';
+import { balance, computeColumns, dropCapMetrics, type FlowOptions } from '../../typeset/layout';
+import type { MotionContext } from '../../typeset/motion';
+import { useWordMotion } from './useWordMotion';
 
 interface TypesetProps {
   bio: BioParagraph[];
@@ -21,6 +23,10 @@ interface TypesetProps {
  * Paints the bio as absolutely positioned lines computed by pretext. The
  * browser never wraps anything here: each line is `white-space: pre`, and
  * justification is `word-spacing` sized from pretext's measured line width.
+ *
+ * Every word is its own span, so it can be measured and picked up: when the
+ * words move (see typeset/motion.ts), they are lifted into a motion layer and
+ * these set lines stay underneath, hidden but laid out, as the record of home.
  *
  * This layer is aria-hidden; the Home page renders the same copy as plain
  * paragraphs for assistive tech and keyboard users.
@@ -70,19 +76,21 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dropLetter, font, lh, s.dropLines, fontEpoch]);
 
-  const layout = useMemo(() => {
+  const flowOptions = useMemo<FlowOptions>(() => {
     const exclusions: Rect[] = [];
     if (drop && columns[0]) {
       exclusions.push({ x: columns[0].x, y: 0, w: drop.advance + s.bodySize * 0.12, h: s.dropLines * lh });
     }
-    return balance(paragraphs, columns, {
+    return {
       lineHeight: lh,
       indent: s.indent * s.bodySize,
       paragraphSpace: s.paragraphSpace * lh,
       exclusions,
       minLineWidth: s.bodySize * 2,
-    });
-  }, [paragraphs, columns, drop, lh, s.indent, s.bodySize, s.paragraphSpace, s.dropLines]);
+    };
+  }, [columns, drop, lh, s.indent, s.bodySize, s.paragraphSpace, s.dropLines]);
+
+  const layout = useMemo(() => balance(paragraphs, columns, flowOptions), [paragraphs, columns, flowOptions]);
 
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
 
@@ -114,7 +122,47 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
     });
   });
 
-  const renderLink = (link: LinkRange, text: string, key: number) => {
+  // Word motion. A new context means a new layout: home has moved.
+  const layerRef = useRef<HTMLDivElement>(null);
+  const motionCtx = useMemo<MotionContext>(
+    () => ({
+      paragraphs,
+      columns,
+      frameHeight: layout.height,
+      flowOptions,
+      justify: s.justify,
+      font,
+      letterSpacing,
+      bodySize: s.bodySize,
+      lineHeight: lh,
+    }),
+    [paragraphs, columns, layout, flowOptions, s.justify, font, letterSpacing, s.bodySize, lh],
+  );
+  const { specs, engine } = useWordMotion(frameRef, layerRef, motionCtx);
+  const grabProps = {
+    onPointerDown: (e: React.PointerEvent) => engine.grabDown(e.nativeEvent),
+    onDoubleClick: () => engine.explodeFromWord(),
+  };
+
+  const renderPieces = (pieces: LinePiece[], para: number, grab: boolean) =>
+    pieces.map((pc, j) =>
+      pc.word === null ? (
+        pc.text
+      ) : (
+        <span
+          key={j}
+          data-w={`${para}:${pc.word}`}
+          data-grab={grab || undefined}
+          className={grab ? styles.grab : undefined}
+          {...(grab ? grabProps : null)}
+        >
+          {pc.text}
+          {pc.hyphen && <span data-hy>-</span>}
+        </span>
+      ),
+    );
+
+  const renderLink = (link: LinkRange, children: React.ReactNode, key: number) => {
     const className = [
       styles.link,
       hoveredLink === link.id ? styles.linkHover : '',
@@ -128,11 +176,11 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
     };
     return link.internal ? (
       <Link key={key} to={link.href} {...handlers}>
-        {text}
+        {children}
       </Link>
     ) : (
       <a key={key} href={link.href} target="_blank" rel="noopener noreferrer" {...handlers}>
-        {text}
+        {children}
       </a>
     );
   };
@@ -140,7 +188,7 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
   return (
     <div
       ref={frameRef}
-      className={styles.frame}
+      className={`${styles.frame} ${specs ? styles.moving : ''}`}
       aria-hidden="true"
       style={{
         width: frameWidth,
@@ -168,43 +216,78 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
         </div>
       )}
 
-      {drop && dropLetter && columns[0] && (
-        <div
-          className={styles.dropCap}
-          style={{
-            left: columns[0].x,
-            top: drop.top,
-            fontSize: drop.fontSize,
-            lineHeight: `${drop.lineHeight}px`,
-            letterSpacing: 0,
-          }}
-        >
-          {dropLetter}
-        </div>
-      )}
-
-      {layout.lines.map((line) => {
-        const p = paragraphs[line.para];
-        const runs = lineRuns(p, line.start, line.end, line.hyphenated);
-        const spaces = runs.reduce((n, r) => n + (r.text.match(/ /g)?.length ?? 0), 0);
-        const justify = s.justify && !line.lastOfParagraph && spaces > 0;
-        const wordSpacing = justify ? (line.width - line.natural) / spaces : 0;
-        return (
+      <div data-set className={styles.setLayer}>
+        {drop && dropLetter && columns[0] && (
           <div
-            key={line.key}
-            className={styles.line}
-            data-spaces={justify ? spaces : undefined}
+            data-drop
+            className={styles.dropCap}
             style={{
-              transform: `translate(${line.x}px, ${line.y}px)`,
-              width: line.width,
-              height: lh,
-              wordSpacing: wordSpacing || undefined,
+              left: columns[0].x,
+              top: drop.top,
+              fontSize: drop.fontSize,
+              lineHeight: `${drop.lineHeight}px`,
+              letterSpacing: 0,
             }}
           >
-            {runs.map((r, i) => (r.link ? renderLink(r.link, r.text, i) : <span key={i}>{r.text}</span>))}
+            {dropLetter}
           </div>
-        );
-      })}
+        )}
+
+        {layout.lines.map((line) => {
+          const p = paragraphs[line.para];
+          const runs = lineRuns(p, line.start, line.end, line.hyphenated);
+          const spaces = runs.reduce(
+            (n, r) => n + r.pieces.reduce((m, pc) => m + (pc.word === null ? pc.text.length : 0), 0),
+            0,
+          );
+          const justify = s.justify && !line.lastOfParagraph && spaces > 0;
+          const wordSpacing = justify ? (line.width - line.natural) / spaces : 0;
+          return (
+            <div
+              key={line.key}
+              className={styles.line}
+              data-y={line.y}
+              data-spaces={justify ? spaces : undefined}
+              style={{
+                transform: `translate(${line.x}px, ${line.y}px)`,
+                width: line.width,
+                height: lh,
+                wordSpacing: wordSpacing || undefined,
+              }}
+            >
+              {runs.map((r, i) => {
+                const pieces = renderPieces(r.pieces, line.para, r.grab);
+                return r.link ? renderLink(r.link, pieces, i) : <React.Fragment key={i}>{pieces}</React.Fragment>;
+              })}
+            </div>
+          );
+        })}
+      </div>
+
+      {specs && (
+        <div ref={layerRef} className={styles.motionLayer}>
+          {specs.map((f) => (
+            <div
+              key={f.key}
+              data-k={f.key}
+              className={[styles.frag, f.link && styles.fragLink, f.grab && styles.grab].filter(Boolean).join(' ')}
+              style={{
+                transform: `translate(${f.x}px, ${f.y}px)`,
+                height: f.h,
+                ...(f.drop && drop ? { fontSize: drop.fontSize, lineHeight: `${drop.lineHeight}px`, letterSpacing: 0 } : null),
+              }}
+              {...(f.grab ? grabProps : null)}
+            >
+              {f.text}
+              {f.hyphen && (
+                <span data-hy className={styles.hy}>
+                  -
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {layout.overset && <div className={styles.overset} title="Overset text" />}
     </div>
