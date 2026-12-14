@@ -240,8 +240,6 @@ export interface DropCapMetrics {
   lineHeight: number;
   /** Right edge of the letter's ink, from its left edge (swashes can pass the advance). */
   inkRight: number;
-  /** Bottom of the letter's ink, from the top of the frame (swashes can dip below line N). */
-  inkBottom: number;
 }
 
 /**
@@ -249,6 +247,10 @@ export interface DropCapMetrics {
  * line 1 down to the baseline of line N. The letter is set in its own face
  * (the display face), so it is sized by its own ink rather than by a cap
  * height: script capitals rarely stop at the font's nominal cap height.
+ *
+ * It drops exactly N lines and never further: a swash that dips below its
+ * baseline lifts the whole letter until the lowest ink sits on line N's
+ * baseline, so any extra height rises above line 1 instead.
  *
  * Baselines come from the CSS line-box model: in a box `lh` tall, the
  * baseline sits half the leftover space below the font's ascent.
@@ -279,12 +281,13 @@ export function dropCapMetrics(
   const lineHeight = Math.ceil(dAsc + dDesc);
   const ownBaseline = (lineHeight - (dAsc + dDesc)) / 2 + dAsc;
 
+  const tail = Math.max(0, drop.actualBoundingBoxDescent);
+
   return {
     fontSize,
-    top: baselineN - ownBaseline,
+    top: baselineN - ownBaseline - tail,
     advance: drop.width,
     lineHeight,
     inkRight: drop.actualBoundingBoxRight,
-    inkBottom: baselineN + drop.actualBoundingBoxDescent,
   };
 }

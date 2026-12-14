@@ -103,12 +103,12 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
   const flowOptions = useMemo<FlowOptions>(() => {
     const exclusions: Rect[] = [];
     if (drop && columns[0]) {
-      // Clear the letter's ink, not just its advance: swash capitals reach right and below.
+      // Exactly the drop lines, as wide as the letter's ink (swash capitals reach past their advance).
       exclusions.push({
         x: columns[0].x,
         y: 0,
         w: Math.max(drop.advance, drop.inkRight) + s.bodySize * 0.12,
-        h: Math.max(s.dropLines * lh, drop.inkBottom + s.bodySize * 0.15),
+        h: s.dropLines * lh,
       });
     }
     return {

@@ -35,10 +35,10 @@ const BREAKPOINTS: Breakpoint[] = [
     min: 1180,
     spec: { ...shared, bodySize: 19, leading: 28, columns: 4, columnMode: 'even', gutter: 32, margin: 80, displayScale: 0.09, displayMin: 88, displayMax: 150 },
   },
-  // Laptop / landscape tablet: a major and a minor column, as in the first mockup.
+  // Laptop / landscape tablet: two even columns (major/minor is one click away in Grid).
   {
     min: 860,
-    spec: { ...shared, bodySize: 18, leading: 27, columns: 2, columnMode: 'major-left', gutter: 40, margin: 56, displayScale: 0.095, displayMin: 72, displayMax: 120 },
+    spec: { ...shared, bodySize: 18, leading: 27, columns: 2, columnMode: 'even', gutter: 40, margin: 56, displayScale: 0.095, displayMin: 72, displayMax: 120 },
   },
   {
     min: 560,
