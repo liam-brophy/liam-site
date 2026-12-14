@@ -7,11 +7,22 @@
 .viewport {
   width: 100%;
   overflow: hidden;
+  /* Sideways swipes push the strip; up and down still scroll the page. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewport:active {
+  cursor: grabbing;
 }
 
 /* Reduced motion: no drift; scroll the strip by hand. */
 .manual {
   overflow-x: auto;
+  touch-action: auto;
+  cursor: auto;
   scrollbar-width: thin;
 }
 
@@ -50,6 +61,7 @@
 
 .media {
   display: block;
+  -webkit-user-drag: none;
   height: 100%;
   width: auto;
   max-width: none;

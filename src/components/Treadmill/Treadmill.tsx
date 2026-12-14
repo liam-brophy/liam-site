@@ -19,11 +19,25 @@ const reducedMotion = () =>
  * a treadmill. The set is repeated so the loop has no seam: once the strip
  * has moved one set's width, it jumps back by exactly that much.
  *
+ * It can be pushed: a scroll wheel or trackpad over the strip, a drag with
+ * the mouse, or a swipe of the thumb moves it directly, and on letting go it
+ * keeps that momentum and eases back to its own pace. Vertical swipes are
+ * left to the page, so a phone can still scroll past it.
+ *
  * Clicking a tile brings it forward in a modal <dialog> (focus trap, Escape
  * and an inert page come built in), which stops the strip until it closes.
- * The strip also holds still while a tile has keyboard focus. With reduced
+ * The strip also stops drifting while a tile has keyboard focus. With reduced
  * motion it doesn't drift at all and scrolls by hand instead.
  */
+
+/** How fast a push eases back to the drift speed (per second). */
+const SETTLE = 1.6;
+/** Fastest a fling or wheel spin may send the strip, px per second. */
+const MAX_SPEED = 4000;
+/** Movement before a press counts as a drag rather than a click, px. */
+const DRAG_SLOP = 6;
+
+const clampSpeed = (v: number) => Math.max(-MAX_SPEED, Math.min(MAX_SPEED, v));
 const Treadmill: React.FC<TreadmillProps> = ({ items, label, speed = 38 }) => {
   const count = items.length;
   const still = reducedMotion();
@@ -39,6 +53,11 @@ const Treadmill: React.FC<TreadmillProps> = ({ items, label, speed = 38 }) => {
 
   const setWidth = useRef(0);
   const offset = useRef(0);
+  /** Current speed in px/s; pushes change it, and it settles back to `speed`. */
+  const velocity = useRef(speed);
+  const drag = useRef<{ id: number; x: number; y: number; start: number; active: boolean; samples: [number, number][] } | null>(null);
+  /** Set when a press turned into a drag, so the click that ends it doesn't open a tile. */
+  const dragged = useRef(false);
   const paused = open !== null || focusInside || still;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -62,6 +81,14 @@ const Treadmill: React.FC<TreadmillProps> = ({ items, label, speed = 38 }) => {
     return () => ro.disconnect();
   }, [still, items]);
 
+  // Keep the offset inside one set's width, in either direction, and paint it.
+  const place = useCallback(() => {
+    const w = setWidth.current;
+    if (w <= 0) return;
+    offset.current = ((offset.current % w) + w) % w;
+    if (trackRef.current) trackRef.current.style.transform = `translate3d(${-offset.current}px, 0, 0)`;
+  }, []);
+
   // The drift. Writes the transform directly, so React never re-renders per frame.
   useEffect(() => {
     if (still) return;
@@ -70,15 +97,73 @@ const Treadmill: React.FC<TreadmillProps> = ({ items, label, speed = 38 }) => {
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (!pausedRef.current && setWidth.current > 0) {
-        offset.current = (offset.current + speed * dt) % setWidth.current;
-        if (trackRef.current) trackRef.current.style.transform = `translate3d(${-offset.current}px, 0, 0)`;
+      if (!drag.current?.active && setWidth.current > 0) {
+        const target = pausedRef.current ? 0 : speed;
+        velocity.current += (target - velocity.current) * (1 - Math.exp(-SETTLE * dt));
+        offset.current += velocity.current * dt;
+        place();
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [still, speed]);
+  }, [still, speed, place]);
+
+  // Wheel and trackpad over the strip move it. Needs a non-passive listener to keep the page still.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || still) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch-zoom
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1;
+      const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
+      if (d === 0) return;
+      e.preventDefault();
+      offset.current += d;
+      velocity.current = clampSpeed(velocity.current + d * 4);
+      place();
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [still, place]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (still || e.button !== 0) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: offset.current, active: false, samples: [] };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    if (!d.active) {
+      if (Math.abs(dx) < DRAG_SLOP) return;
+      // A mostly vertical move is the page scrolling; let it be.
+      if (Math.abs(e.clientY - d.y) > Math.abs(dx)) {
+        drag.current = null;
+        return;
+      }
+      d.active = true;
+      dragged.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    offset.current = d.start - dx;
+    place();
+    const now = performance.now();
+    d.samples.push([now, e.clientX]);
+    while (d.samples.length > 2 && now - d.samples[0][0] > 80) d.samples.shift();
+  };
+
+  const endDrag = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!d.active) return;
+    // Fling: carry on at the speed of the last few moves.
+    const [first, lastSample] = [d.samples[0], d.samples[d.samples.length - 1]];
+    const ms = lastSample && first ? lastSample[0] - first[0] : 0;
+    velocity.current = ms > 0 && performance.now() - lastSample[0] < 100 ? clampSpeed(-((lastSample[1] - first[1]) / ms) * 1000) : 0;
+  };
 
   const show = useCallback((i: number, from?: HTMLElement) => {
     if (from) {
@@ -130,7 +215,20 @@ const Treadmill: React.FC<TreadmillProps> = ({ items, label, speed = 38 }) => {
         className={`${styles.viewport} ${still ? styles.manual : ''}`}
         role="region"
         aria-label={`${label} images`}
-        onFocus={() => setFocusInside(true)}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={(e) => {
+          if (!dragged.current) return;
+          dragged.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        onFocus={(e) => {
+          // Only keyboard focus stops the drift; a tap or click shouldn't freeze it.
+          if (e.target.matches(':focus-visible')) setFocusInside(true);
+        }}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusInside(false);
         }}

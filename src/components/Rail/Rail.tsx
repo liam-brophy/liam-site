@@ -129,7 +129,7 @@ const Rail: React.FC = () => {
             </li>
             <li>
               <a href={LINKS.resume} target="_blank" rel="noopener noreferrer" className={styles.menuLink}>
-                Resume ↗
+                Resume
               </a>
             </li>
           </ul>

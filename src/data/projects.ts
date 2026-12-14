@@ -13,6 +13,9 @@ export const projects: Project[] = [
       '/book-design/3-strange-powers.jpg',
       '/book-design/4-the-wandering-inn.jpg',
     ],
+    body: [
+      'Flowing a manuscript into pages and styling it to match the book, from title pages and openers to the running text. Every page is balanced so spreads sit evenly and the text reads cleanly, while the design stays out of the way and keeps the reader immersed in the story.',
+    ],
     tags: ['Interior Design', 'Typesetting'],
     date: '2026',
     category: 'design',
