@@ -72,7 +72,7 @@ export const BIO: BioParagraph[] = [
   [
     {
       text:
-        "The drop cap is set by spanning a fixed number of lines, every justified line has its word spacing trued up once the breaks are set, and each line's extra space is shared evenly among its words. This way of rendering text does more than arrange well and render effectively, it also opens the door to some new kinds of interaction. To see what I mean, take this ",
+        "The drop cap is set by spanning a fixed number of lines, every justified line has its word spacing trued up once the breaks are set, and each line's extra space is shared evenly among its words. Because Pretext knows every line before it is drawn, a typesetter's specs can be written into the code too: whatever settings you choose, no paragraph here will end on a widow. This way of rendering text does more than arrange well and render effectively, it also opens the door to some new kinds of interaction. To see what I mean, take this ",
     },
     { text: 'word', grab: true },
     {

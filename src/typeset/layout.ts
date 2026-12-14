@@ -99,6 +99,69 @@ const START: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 };
  * frame (each column `frameHeight` tall) does. `materialize` is off while
  * balancing: only the final pass needs offsets and hyphen flags.
  */
+const endsParagraph = (p: FlowParagraph, c: LayoutCursor) => c.segmentIndex >= p.prepared.segments.length;
+
+/** Per paragraph, the width of its text from each segment to the end. */
+const suffixCache = new WeakMap<object, Float64Array>();
+function restWidth(p: FlowParagraph, c: LayoutCursor): number {
+  let suffix = suffixCache.get(p.prepared);
+  if (!suffix) {
+    const { widths } = p.prepared;
+    suffix = new Float64Array(widths.length + 1);
+    for (let i = widths.length - 1; i >= 0; i--) suffix[i] = suffix[i + 1] + widths[i];
+    suffixCache.set(p.prepared, suffix);
+  }
+  return suffix[Math.min(c.segmentIndex, suffix.length - 1)];
+}
+
+/** If the rest of the paragraph from `c` fits on one line of `width`, that line. */
+function finalLine(p: FlowParagraph, c: LayoutCursor, width: number) {
+  // Cheap test first: most lines are nowhere near their paragraph's end.
+  if (c.graphemeIndex === 0 && restWidth(p, c) > width + 0.5) return null;
+  const line = layoutNextLineRange(p.prepared, width, c);
+  return line && endsParagraph(p, line.end) ? line : null;
+}
+
+/** Whether the text from `a` to `b` holds a word space after a word, i.e. two words or more. */
+function hasWordSpace(p: FlowParagraph, a: LayoutCursor, b: LayoutCursor): boolean {
+  const { kinds } = p.prepared;
+  let word = false;
+  for (let i = a.segmentIndex; i < Math.min(b.segmentIndex, kinds.length); i++) {
+    if (kinds[i] === 'text') word = true;
+    else if (kinds[i] === 'space' && word) return true;
+  }
+  return false;
+}
+
+/**
+ * Re-break the second-to-last line of a paragraph short, one break at a time,
+ * until the last line holds at least two words. The shortened line is still
+ * justified to the full measure, so it sets a little looser: the trade a
+ * typesetter makes by hand. Returns null when no earlier break works.
+ */
+function keepEnd(p: FlowParagraph, cursor: LayoutCursor, range: LineRange, width: number, nextWidth: number) {
+  let current = range;
+  for (let i = 0; i < 24; i++) {
+    // Narrow until the break moves back. Reported widths can run a touch past what the fit test
+    // needs (a line ending in a hyphen under tracking), so shave on until it does.
+    let narrower = current.width - 0.5;
+    let shorter = layoutNextLineRange(p.prepared, narrower, cursor);
+    while (shorter && shorter.end.segmentIndex >= current.end.segmentIndex && narrower >= width * 0.4) {
+      narrower -= 1;
+      shorter = layoutNextLineRange(p.prepared, narrower, cursor);
+    }
+    if (narrower < width * 0.4) return null;
+    if (!shorter || shorter.end.graphemeIndex > 0 || shorter.end.segmentIndex >= current.end.segmentIndex) return null;
+    current = shorter;
+    const tail = finalLine(p, shorter.end, nextWidth);
+    if (!tail) return null;
+    if (hasWordSpace(p, shorter.end, tail.end)) return shorter;
+  }
+  return null;
+}
+
+type LineRange = NonNullable<ReturnType<typeof layoutNextLineRange>>;
+
 export function flow(
   paras: FlowParagraph[],
   columns: Column[],
@@ -148,7 +211,7 @@ export function flow(
       continue;
     }
 
-    const range = layoutNextLineRange(p.prepared, width, cursor);
+    let range = layoutNextLineRange(p.prepared, width, cursor);
     if (range === null) {
       // Empty paragraph, or the cursor already sat at its end.
       pi++;
@@ -162,7 +225,26 @@ export function flow(
       continue;
     }
 
-    const last = range.end.segmentIndex >= p.prepared.segments.length;
+    // Keep every paragraph's end together, whatever the settings (see keepEnd).
+    if (!endsParagraph(p, range.end)) {
+      const foot = bounded && si === row.length - 1 && y + 2 * lh > frameHeight + 0.01;
+      const nextWidth = foot ? columns[col + 1]?.w : columns[col].w;
+      const tail = nextWidth === undefined ? null : finalLine(p, range.end, nextWidth);
+      if (tail) {
+        // Widow: the paragraph's last line would open the next column alone. Send this line over with it.
+        if (foot && y > 0) {
+          col++;
+          y = 0;
+          row = null;
+          si = 0;
+          continue;
+        }
+        // Runt: the last line would hold one word, or the tail of a hyphenated one. Bring a word down to it.
+        if (!hasWordSpace(p, range.end, tail.end)) range = keepEnd(p, cursor, range, width, nextWidth!) ?? range;
+      }
+    }
+
+    const last = endsParagraph(p, range.end);
     if (materialize) {
       const start = cursorOffset(p, range.start);
       const end = cursorOffset(p, range.end);
