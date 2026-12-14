@@ -1,9 +1,9 @@
 /**
  * Monochrome marks for the sites on the Connect page, drawn in currentColor
  * on a 24-unit grid. GitHub, LinkedIn and Medium follow the Simple Icons
- * paths (CC0); the Instagram glyph is built from primitives.
+ * paths (CC0); the Instagram and mail glyphs are built from primitives.
  */
-export type SiteKind = 'github' | 'medium' | 'instagram' | 'linkedin';
+export type SiteKind = 'mail' | 'github' | 'medium' | 'instagram' | 'linkedin';
 
 export function SiteIcon({ kind, className }: { kind: SiteKind; className?: string }) {
   return (
@@ -25,6 +25,12 @@ export function SiteIcon({ kind, className }: { kind: SiteKind; className?: stri
           fill="currentColor"
           d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zm7.42 0c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"
         />
+      )}
+      {kind === 'mail' && (
+        <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+          <rect x="1.5" y="4" width="21" height="16" rx="2.5" />
+          <path d="M2.5 5.5 12 13l9.5-7.5" />
+        </g>
       )}
       {kind === 'instagram' && (
         <g fill="none" stroke="currentColor" strokeWidth="2">

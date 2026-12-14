@@ -1,16 +1,27 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import emailjs from '@emailjs/browser';
 import DriftingLinks from '../../components/DriftingLinks/DriftingLinks';
+import LinkRow from '../../components/DriftingLinks/LinkRow';
 import styles from './Contact.module.css';
+
+/** Phones and touch screens get the icons sitting still in the form; moving targets are no help to a finger. */
+const STILL = '(max-width: 768px), (hover: none)';
+const subscribe = (onChange: () => void) => {
+  const m = window.matchMedia(STILL);
+  m.addEventListener('change', onChange);
+  return () => m.removeEventListener('change', onChange);
+};
+const isStill = () => window.matchMedia(STILL).matches;
 
 // EmailJS keys are public by design: the service only sends through this template.
 const EMAILJS = { service: 'service_fzes7ia', template: 'template_v4x1sp9', publicKey: 'QXC_gA8JjKOrvtKxl' };
 
 type Status = { ok: boolean; text: string } | null;
 
-/** Connect: a contact form, with the other sites drifting around it. */
+/** Connect: a contact form, with the other sites drifting around it (or sitting under it on phones). */
 export default function Connect() {
   const formRef = useRef<HTMLFormElement>(null);
+  const still = useSyncExternalStore(subscribe, isStill);
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
@@ -69,9 +80,11 @@ export default function Connect() {
         <p className={styles.status} role="status" data-ok={status?.ok}>
           {status?.text}
         </p>
+
+        {still && <LinkRow />}
       </form>
 
-      <DriftingLinks obstacleRef={formRef} />
+      {!still && <DriftingLinks obstacleRef={formRef} />}
     </div>
   );
 }

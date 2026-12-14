@@ -6,33 +6,74 @@
   pointer-events: none;
 }
 
+/* Shared by links and the mail button. */
+.icon,
+.rowIcon {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 .icon {
   position: absolute;
   top: 0;
   left: 0;
-  display: block;
-  border-radius: 50%;
-  color: var(--color-text);
   opacity: 0;
   pointer-events: auto;
   will-change: transform;
   transition: opacity 0.35s ease;
 }
 
-/* Stay in ink on hover: beats the global a:hover color. */
+/* Stay in ink at rest: beats the global a:hover color. */
 .stage .icon,
-.stage .icon:hover {
+.stage .icon:hover,
+.row .rowIcon,
+.row .rowIcon:hover {
   color: var(--color-text);
 }
 
-/* Transparent at rest; solid while attentive to the pointer (or focused). */
+/* Transparent at rest. */
 .stage[data-ready] .icon {
   opacity: 0.2;
 }
 
+/* Highlighted: solid, and cycling through the rail's process inks. */
+@keyframes ink {
+  0%,
+  100% {
+    color: #00aeef;
+  }
+  33% {
+    color: #ec008c;
+  }
+  66% {
+    color: #ffc400;
+  }
+}
+
 .stage[data-ready] .icon[data-attentive],
-.stage[data-ready] .icon:focus-visible {
+.stage[data-ready] .icon:focus-visible,
+.row .rowIcon:hover,
+.row .rowIcon:active,
+.row .rowIcon:focus-visible,
+.row .rowIcon[data-copied] {
   opacity: 1;
+  animation: ink 3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-ready] .icon[data-attentive],
+  .stage[data-ready] .icon:focus-visible,
+  .row .rowIcon:hover,
+  .row .rowIcon:active,
+  .row .rowIcon:focus-visible,
+  .row .rowIcon[data-copied] {
+    animation: none;
+  }
 }
 
 .glyph {
@@ -46,12 +87,14 @@
   transform: scale(1.08);
 }
 
-.icon:focus-visible {
+.icon:focus-visible,
+.rowIcon:focus-visible {
   outline: 1px solid var(--color-text);
-  outline-offset: 8px;
+  outline-offset: 6px;
 }
 
-.caption {
+/* The mail icon's confirmation, shown for a moment after a copy. */
+.toast {
   position: absolute;
   top: calc(100% + 10px);
   left: 50%;
@@ -64,13 +107,42 @@
   opacity: 0;
   transition: opacity 0.2s ease;
   pointer-events: none;
+  user-select: all;
 }
 
-.handle {
-  color: var(--color-text-light);
-}
-
-.icon[data-attentive] .caption,
-.icon:focus-visible .caption {
+[data-copied] > .toast {
   opacity: 1;
+}
+
+/* Phones and touch screens: the icons sit still on one line inside the form. */
+.row {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.rowIcon {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.row .toast {
+  left: 0;
+  transform: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
