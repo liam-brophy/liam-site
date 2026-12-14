@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './Home.module.css';
 import Typeset from '../../components/Typeset/Typeset';
@@ -6,7 +6,8 @@ import TypeControls from '../../components/TypeControls/TypeControls';
 import { useTheme } from '../../context/ThemeContext';
 import { BIO, HEADLINE } from '../../typeset/content';
 import { defaultsForWidth } from '../../typeset/defaults';
-import { cssFamily, displayFont } from '../../typeset/fonts';
+import { DISPLAY_FONTS, cssFamily, displayFont } from '../../typeset/fonts';
+import { getDisplayChoice, setDisplayChoice } from '../../typeset/displayChoice';
 import type { TypeSettings } from '../../typeset/types';
 
 const shuffle = (text: string) => {
@@ -37,8 +38,13 @@ const Home: React.FC = () => {
     return () => ro.disconnect();
   }, []);
 
-  const [overrides, setOverrides] = useState<Partial<TypeSettings>>({});
+  // A display face chosen earlier in the visit comes back with the page.
+  const [overrides, setOverrides] = useState<Partial<TypeSettings>>(() => {
+    const chosen = getDisplayChoice();
+    return chosen === DISPLAY_FONTS[0].id ? {} : { displayFont: chosen };
+  });
   const settings = useMemo<TypeSettings>(() => ({ ...defaultsForWidth(pageWidth), ...overrides }), [pageWidth, overrides]);
+  useEffect(() => setDisplayChoice(settings.displayFont), [settings.displayFont]);
   const overridden = useMemo(() => new Set(Object.keys(overrides) as (keyof TypeSettings)[]), [overrides]);
   const onChange = useCallback((patch: Partial<TypeSettings>) => setOverrides((o) => ({ ...o, ...patch })), []);
   const onReset = useCallback(() => setOverrides({}), []);

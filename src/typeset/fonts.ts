@@ -3,7 +3,7 @@
  * measurements and the CSS that paints the text describing the same face.
  *
  * Google faces are loaded from index.html; the Adobe kit (kbv3wdg) supplies
- * adso, rl-limo, arial-nova and venganza-vf (the headline default).
+ * adso, rl-limo, arial-nova and every display face.
  * TODO: the mockups set the text in a Garamond; add it to the kit and list it here.
  */
 
@@ -26,15 +26,14 @@ export const BODY_FONTS: FontOption[] = [
   { id: 'arial-nova', label: 'Arial Nova', family: 'arial-nova', style: 'normal', weight: 400, fallback: 'sans-serif' },
 ];
 
+/** The headline faces, all from the Adobe kit (kbv3wdg). Venganza first: it is the default. */
 export const DISPLAY_FONTS: FontOption[] = [
   { id: 'venganza', label: 'Venganza', family: 'venganza-vf', style: 'normal', weight: 400, fallback: 'serif' },
-  { id: 'ballet', label: 'Ballet', family: 'Ballet', style: 'normal', weight: 400, fallback: 'cursive' },
-  { id: 'mea-culpa', label: 'Mea Culpa', family: 'Mea Culpa', style: 'normal', weight: 400, fallback: 'cursive' },
-  { id: 'pinyon', label: 'Pinyon Script', family: 'Pinyon Script', style: 'normal', weight: 400, fallback: 'cursive' },
-  { id: 'italianno', label: 'Italianno', family: 'Italianno', style: 'normal', weight: 400, fallback: 'cursive' },
-  { id: 'bodoni-italic', label: 'Bodoni Moda Italic', family: 'Bodoni Moda', style: 'italic', weight: 400, fallback: 'serif' },
-  { id: 'garamond-italic', label: 'EB Garamond Italic', family: 'EB Garamond', style: 'italic', weight: 400, fallback: 'serif' },
-  { id: 'argent-pixel', label: 'Argent Pixel', family: 'argent-pixel-cf', style: 'normal', weight: 400, fallback: 'sans-serif' },
+  { id: 'tt-cometus', label: 'TT Cometus', family: 'tt-cometus', style: 'normal', weight: 400, fallback: 'sans-serif' },
+  { id: 'cofo-cinema', label: 'CoFo Cinema', family: 'cofo-cinema1909', style: 'normal', weight: 100, fallback: 'sans-serif' },
+  { id: 'cisne', label: 'Cisne VF', family: 'cisne-vf', style: 'normal', weight: 400, fallback: 'serif' },
+  { id: 'at-kyrios', label: 'AT Kyrios', family: 'at-kyrios-display', style: 'normal', weight: 400, fallback: 'serif' },
+  { id: 'schmaltzy', label: 'Schmaltzy', family: 'schmaltzy', style: 'normal', weight: 400, fallback: 'serif' },
 ];
 
 const byId = (list: FontOption[], id: string) => list.find((f) => f.id === id) ?? list[0];
