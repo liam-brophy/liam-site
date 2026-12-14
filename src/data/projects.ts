@@ -4,7 +4,7 @@ export const projects: Project[] = [
   {
     id: 8,
     title: 'Harper Collins & Penguin Random House',
-    description: 'Book design work for Harper Collins and Penguin Random House. Work cannot be displayed due to company proprietary policies.',
+    description: 'Interior book design work.',
     image: '/Project_thumbnails/HarperCollins_PRH_Stacked.png',
     tags: ['Interior Design', 'Typesetting'],
     date: '2026',
@@ -61,7 +61,7 @@ export const projects: Project[] = [
   {
     id: 4,
     title: 'GoCA',
-    description: 'Content Management and asset design for Garde\'s Gallery of Contemporary Art',
+    description: 'Content Management and Process design for a gallery of contemporary art.',
     imageDark: '/Project_thumbnails/GoCA_Secondary-Lockup_light.png',
     imageLight: '/Project_thumbnails/GoCA_Secondary-Lockup_dark.png',
     projectImages: ['/project_images/goca/img1.png', '/project_images/goca/img2.png'],
@@ -74,7 +74,7 @@ export const projects: Project[] = [
   {
     id: 9,
     title: 'Editorial Design',
-    description: 'Covers, interiors, reports, and the Primer magazine.',
+    description: 'Cover, magazine, and information design.',
     imageFrames: [
       '/editorial/editorial_frame-01.png',
       '/editorial/editorial_frame-02.png',
@@ -114,13 +114,12 @@ export const projects: Project[] = [
     body: [
       "In both in-house and freelance editorial roles, I led design and production for a range of publications, from children's books to academic reports. I pitched and developed cover concepts, typeset full interiors with a focus on readability and structure, and collaborated with printers to ensure accurate specs and high-quality results. I reviewed proofs meticulously and created marketing collateral, including digital graphics and promotional materials, tailored to each project's audience.",
       "In freelance work, I extended this expertise to research-driven projects for organizations like the Atlantic Council and Amplify Publishing Group, producing reports, infographics, and data visualizations that clarified complex information. I also provided digital formatting and typesetting services, transforming raw content into polished, publication-ready materials across print and digital formats.",
-      "Primer is a magazine that hands you a drink, introduces you to new people, and engages you in bold conversations and fascinating stories. I designed and built its site in React.",
     ],
     link: '/work/project/9',
     animationInterval: 100,
     longAnimationInterval: 1500,
     tags: ['Cover Design', 'Interior Typesetting', 'Report Design', 'Data Visualization', 'Print Production', 'Web Design'],
-    date: '2020–present',
+    date: '2020–Present',
     category: 'design'
   },
   {
@@ -191,7 +190,7 @@ export const projects: Project[] = [
     animationInterval: 100,
     longAnimationInterval: 1500,
     tags: ['Cover Design', 'Interior Typesetting', 'Report Design', 'Data Visualization', 'Print Production'],
-    date: '2020–present',
+    date: '2020–Present',
     category: 'design',
     // Shown inside Editorial Design (id 9); /work/project/5 still renders.
     hidden: true

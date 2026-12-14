@@ -102,7 +102,7 @@
 
 .metaText { /* New style for the combined text */
   font-family: 'Argent Pixel', sans-serif;
-  text-transform: uppercase;
+  /* No text-transform: dates read as written ("2020–Present"). */
   font-size: 0.9em;
   color: var(--text-secondary);
   margin: 0; /* Remove default paragraph margin */
