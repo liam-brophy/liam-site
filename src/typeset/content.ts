@@ -33,10 +33,10 @@ export const BIO: BioParagraph[] = [
   [
     {
       text:
-        "As disparate as they might seem, I find both disciplines to involve similar processes: start from the content, find the structure it already has, then build a system (a grid, a set of styles, a component library) so whoever comes next can get at what's being said. This is something I’m very passionate about—I've ",
+        "As disparate as they might seem, I find both disciplines to involve similar processes: start from the content, find the structure it already has, then build a system (a grid, a set of styles, a component library) so whoever comes next can get at what's being said. This is something I’m very passionate about—I've had the opportunity to ",
     },
-    { text: 'given a talk about design', href: LINKS.talk },
-    { text: ' and would happily give more.' },
+    { text: 'speak about design', href: LINKS.talk },
+    { text: ', and look forward to speaking more.' },
   ],
   [
     {
@@ -76,7 +76,7 @@ export const BIO: BioParagraph[] = [
     },
     { text: 'word', grab: true },
     {
-      text: ' and drag it around the text. Double click on it. Shift+Click on this page, Ctrl+Click\u2026, see what other combinations make things happen.',
+      text: ' and drag it around the text. Double click on it. Shift+Click on this page, Ctrl+Click, see what other combinations make things happen.',
     },
   ],
   [
