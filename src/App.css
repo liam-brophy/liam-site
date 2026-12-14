@@ -238,3 +238,26 @@ main {
   background: var(--scrollbar-glow-light);
   animation: neonPulse 2s infinite;
 }
+
+/* Element defaults for headings. They lived in the old Connect stylesheet,
+   where a CSS module still applies bare element selectors site-wide. */
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+h2 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+  margin: 1.5rem 0 1rem;
+}
+
+h4 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}

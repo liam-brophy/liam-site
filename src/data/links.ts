@@ -9,7 +9,8 @@ export const LINKS = {
   liang: 'https://tug.org/docs/liang/',
   // TODO: replace with the recording or event page for the talk.
   talk: '#talk',
-  // TODO: replace with the Instagram profile URL.
-  instagram: 'https://www.instagram.com/',
+  instagram: 'https://www.instagram.com/lamb.wav/',
+  linkedin: 'https://www.linkedin.com/in/liam--brophy/',
+  medium: 'https://medium.com/@liam.tech',
   resume: '/LiamAllaire_Resume_2026.pdf',
 } as const;
