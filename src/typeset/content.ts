@@ -75,7 +75,9 @@ export const BIO: BioParagraph[] = [
         "The drop cap is set by spanning a fixed number of lines, every justified line has its word spacing trued up once the breaks are set, and each line's extra space is shared evenly among its words. This way of rendering text does more than arrange well and render effectively, it also opens the door to some new kinds of interaction. To see what I mean, take this ",
     },
     { text: 'word', grab: true },
-    { text: ' and drag it around the text. Double click on it. Shift+Click, Ctrl+Click, etc.' },
+    {
+      text: ' and drag it around the text. Double click on it. Shift+Click on this page, Ctrl+Click\u2026, see what other combinations make things happen.',
+    },
   ],
   [
     {
