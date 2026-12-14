@@ -238,39 +238,53 @@ export interface DropCapMetrics {
   top: number;
   advance: number;
   lineHeight: number;
+  /** Right edge of the letter's ink, from its left edge (swashes can pass the advance). */
+  inkRight: number;
+  /** Bottom of the letter's ink, from the top of the frame (swashes can dip below line N). */
+  inkBottom: number;
 }
 
 /**
- * Size a drop cap the way InDesign does: its cap height runs from the cap
- * height of line 1 down to the baseline of line N.
+ * Size a drop cap the way InDesign does: it runs from the cap height of
+ * line 1 down to the baseline of line N. The letter is set in its own face
+ * (the display face), so it is sized by its own ink rather than by a cap
+ * height: script capitals rarely stop at the font's nominal cap height.
  *
  * Baselines come from the CSS line-box model: in a box `lh` tall, the
  * baseline sits half the leftover space below the font's ascent.
  */
 export function dropCapMetrics(
   measure: (font: string, text: string) => TextMetrics,
-  fontAt: (size: number) => string,
+  bodyAt: (size: number) => string,
+  dropAt: (size: number) => string,
   bodySize: number,
   lh: number,
   lines: number,
   letter: string,
 ): DropCapMetrics {
-  const body = measure(fontAt(bodySize), 'H');
+  const body = measure(bodyAt(bodySize), 'H');
   const bodyAsc = body.fontBoundingBoxAscent;
   const bodyDesc = body.fontBoundingBoxDescent;
   const bodyCap = body.actualBoundingBoxAscent;
   const baseline0 = (lh - (bodyAsc + bodyDesc)) / 2 + bodyAsc;
   const baselineN = baseline0 + (lines - 1) * lh;
 
-  const ref = measure(fontAt(100), 'H');
-  const capPerPx = ref.actualBoundingBoxAscent / 100;
-  const fontSize = ((lines - 1) * lh + bodyCap) / capPerPx;
+  const ref = measure(dropAt(100), letter);
+  const inkPerPx = (ref.actualBoundingBoxAscent > 0 ? ref.actualBoundingBoxAscent : 70) / 100;
+  const fontSize = ((lines - 1) * lh + bodyCap) / inkPerPx;
 
-  const drop = measure(fontAt(fontSize), letter);
+  const drop = measure(dropAt(fontSize), letter);
   const dAsc = drop.fontBoundingBoxAscent;
   const dDesc = drop.fontBoundingBoxDescent;
   const lineHeight = Math.ceil(dAsc + dDesc);
   const ownBaseline = (lineHeight - (dAsc + dDesc)) / 2 + dAsc;
 
-  return { fontSize, top: baselineN - ownBaseline, advance: drop.width, lineHeight };
+  return {
+    fontSize,
+    top: baselineN - ownBaseline,
+    advance: drop.width,
+    lineHeight,
+    inkRight: drop.actualBoundingBoxRight,
+    inkBottom: baselineN + drop.actualBoundingBoxDescent,
+  };
 }

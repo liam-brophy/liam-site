@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { clearCache } from '@chenglou/pretext';
 import styles from './Typeset.module.css';
 import type { BioParagraph, LinkRange, Rect, TypeSettings } from '../../typeset/types';
-import { bodyFont, canvasFont, cssFamily, ensureFont, measureText } from '../../typeset/fonts';
+import { bodyFont, canvasFont, cssFamily, displayFont, ensureFont, measureText } from '../../typeset/fonts';
 import { prepareBio, lineRuns, type LinePiece } from '../../typeset/prepare';
 import { balance, computeColumns, dropCapMetrics, type FlowOptions } from '../../typeset/layout';
 import type { MotionContext } from '../../typeset/motion';
@@ -36,6 +36,9 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
   const face = bodyFont(s.bodyFont);
   const font = canvasFont(face, s.bodySize);
   const fontAt = (size: number) => canvasFont(face, size);
+  // The drop cap is always set in the display face, so it matches the headline.
+  const dropFace = displayFont(s.displayFont);
+  const dropAt = (size: number) => canvasFont(dropFace, size);
   const letterSpacing = (s.tracking / 1000) * s.bodySize;
   const lh = s.leading;
 
@@ -52,6 +55,18 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
       live = false;
     };
   }, [face]);
+
+  // Same for the display face the drop cap is set in (canvas only; pretext never measures it).
+  const [dropEpoch, setDropEpoch] = useState(0);
+  useEffect(() => {
+    let live = true;
+    ensureFont(dropFace, 'HAMBURGEFONTSIV').then(() => {
+      if (live) setDropEpoch((e) => e + 1);
+    });
+    return () => {
+      live = false;
+    };
+  }, [dropFace]);
 
   const { paragraphs, dropLetter } = useMemo(
     () => prepareBio(bio, { font, letterSpacing, hyphenate: s.hyphenate, dropCap: s.dropLines > 0 }),
@@ -72,14 +87,29 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
 
   const drop = useMemo(() => {
     if (!dropLetter || s.dropLines < 1) return null;
-    return dropCapMetrics(measureText, fontAt, s.bodySize, lh, s.dropLines, dropLetter);
+    return dropCapMetrics(measureText, fontAt, dropAt, s.bodySize, lh, s.dropLines, dropLetter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dropLetter, font, lh, s.dropLines, fontEpoch]);
+  }, [dropLetter, font, dropFace, lh, s.dropLines, fontEpoch, dropEpoch]);
+
+  const dropStyle: React.CSSProperties | null = drop && {
+    fontFamily: cssFamily(dropFace),
+    fontStyle: dropFace.style,
+    fontWeight: dropFace.weight,
+    fontSize: drop.fontSize,
+    lineHeight: `${drop.lineHeight}px`,
+    letterSpacing: 0,
+  };
 
   const flowOptions = useMemo<FlowOptions>(() => {
     const exclusions: Rect[] = [];
     if (drop && columns[0]) {
-      exclusions.push({ x: columns[0].x, y: 0, w: drop.advance + s.bodySize * 0.12, h: s.dropLines * lh });
+      // Clear the letter's ink, not just its advance: swash capitals reach right and below.
+      exclusions.push({
+        x: columns[0].x,
+        y: 0,
+        w: Math.max(drop.advance, drop.inkRight) + s.bodySize * 0.12,
+        h: Math.max(s.dropLines * lh, drop.inkBottom + s.bodySize * 0.15),
+      });
     }
     return {
       lineHeight: lh,
@@ -221,13 +251,7 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
           <div
             data-drop
             className={styles.dropCap}
-            style={{
-              left: columns[0].x,
-              top: drop.top,
-              fontSize: drop.fontSize,
-              lineHeight: `${drop.lineHeight}px`,
-              letterSpacing: 0,
-            }}
+            style={{ ...dropStyle, left: columns[0].x, top: drop.top }}
           >
             {dropLetter}
           </div>
@@ -274,7 +298,7 @@ const Typeset: React.FC<TypesetProps> = ({ bio, settings, frameWidth, focusedLin
               style={{
                 transform: `translate(${f.x}px, ${f.y}px)`,
                 height: f.h,
-                ...(f.drop && drop ? { fontSize: drop.fontSize, lineHeight: `${drop.lineHeight}px`, letterSpacing: 0 } : null),
+                ...(f.drop ? dropStyle : null),
               }}
               {...(f.grab ? grabProps : null)}
             >
